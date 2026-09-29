@@ -44,14 +44,12 @@ export function HomePage() {
             description={chrome.featured.description}
           />
         </ScrollFadeIn>
-        <div className="mt-12 grid min-w-0 auto-rows-auto items-start grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 md:[&>.featured-card-span]:col-span-full *:min-w-0">
+        <div className="mt-12 grid min-w-0 auto-rows-auto items-stretch grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 *:min-w-0">
           {featuredRow.map((study, index) => (
             <CaseStudyCard
               key={study.slug}
               study={study}
               index={index}
-              wide={index === 0}
-              className={index === 0 ? 'featured-card-span' : undefined}
             />
           ))}
         </div>

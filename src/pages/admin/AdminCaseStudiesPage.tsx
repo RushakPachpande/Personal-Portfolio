@@ -55,6 +55,8 @@ const emptyStudy = (): CaseStudy => ({
   challenges: [],
   outcome: '',
   learnings: [],
+  cardArchitecture: '',
+  keyOutcomes: [],
   gallery: [],
   relatedSlugs: [],
 });
@@ -381,6 +383,23 @@ export function AdminCaseStudyEditPage({ slug }: { slug?: string }) {
               onChange={(event) => patch({ summary: event.target.value })}
             />
           </Field>
+          <Field
+            label="Card architecture"
+            hint="One line on listing cards. Empty uses the first sentence of Architecture."
+          >
+            <Input
+              value={study.cardArchitecture ?? ''}
+              onChange={(event) =>
+                patch({ cardArchitecture: event.target.value })
+              }
+            />
+          </Field>
+          <StringListField
+            label="Key outcomes"
+            hint="Up to 3 bullets on listing cards. Empty uses the first 3 learnings."
+            values={study.keyOutcomes ?? []}
+            onChange={(keyOutcomes) => patch({ keyOutcomes })}
+          />
           <Field
             label="Todo note"
             hint="Private reminder in Studio only. Not shown on the public site."

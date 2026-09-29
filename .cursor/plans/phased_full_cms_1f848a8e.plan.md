@@ -90,7 +90,7 @@ Public fetch: expand [`fetchPublicPortfolio`](src/services/portfolio-public.ts) 
    - `personal-portfolio` - Studio CMS portfolio itself as major platform case study; featured default **on**
 3. Full narrative fields matching existing Navdrishti/BrainPulses depth (stack, architecture nodes, decisions, challenges, outcome, learnings, `links` for demos).
 4. Omit private GitHub URLs unless you later confirm public; use live demos:
-   - DISHA: https://pgdminduction.nextgeninnov8.com
+   - DISHA: https://disha.nextgeninnov8.com
    - LevelUP: https://levelup.fureinc.com
 5. Seed/upload logos via existing seed pipeline; run seed against local/prod when ready.
 6. After seed: toggle Featured / Incomplete / sort order entirely in Studio.
