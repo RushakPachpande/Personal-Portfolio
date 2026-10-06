@@ -1,47 +1,44 @@
-# Graph Report - Personal Portfolio  (2026-09-24)
+# Graph Report - Personal Portfolio  (2026-09-29)
 
 ## Corpus Check
-- 202 files · ~326,036 words
+- 203 files · ~327,173 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 42 file(s) not represented in the graph (top: .mdc 32, (none) 4, .ttf 2)
 
 ## Summary
-- 1320 nodes · 2964 edges · 104 communities (80 shown, 24 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 164 edges (avg confidence: 0.95)
+- 1332 nodes · 2988 edges · 95 communities (70 shown, 25 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 171 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b41f258e`
+- Built from commit: `661cc530`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - technologies.ts
 - AdminContentPages.tsx
-- Theme Toggle + Production Optimization Plan
+- main.tsx
 - portfolio-admin.ts
 - throwIfError
-- PreviewWorkbench.tsx
+- react-router-dom
 - types/portfolio.ts
-- site-config.ts
 - lib/portfolio.ts
+- terminal.ts
 - Phased Full CMS + Platform Projects
 - publicPages.tsx
 - cn
 - Supabase Backend for Portfolio Monorepo
-- main.tsx
+- AdminTechnologiesPage
 - compilerOptions
 - components.json
 - package.json
 - resume.ts
-- Footer.tsx
+- philosophy.ts
 - Warning-free GitHub Pages deploy
-- TechBadge.tsx
-- MediaCarousel.tsx
+- Overlay Card System Redesign
+- Portfolio UX Polish: Images, Typography, Terminal, Mobile
 - dependencies
-- Studio Preview workbench
-- ContactPanel.tsx
-- BootSequence.tsx
 - V3 implementation plan
 - scripts
 - compilerOptions
@@ -51,21 +48,19 @@
 - Seo.tsx
 - asset-loader.mjs
 - getAdminBasePath
-- theme-view-transition.ts
 - 3. Draft public preview (exact look, isolated router)
-- ExperienceTimeline
+- Newest-first timeline plus LevelUP and DISHA
 - AppShell.tsx
 - Rushak Pachpande Portfolio
-- Reveal.tsx
+- HeroSection.tsx
 - TechLogo.tsx
-- fetchPublicPortfolio
-- Theme change blur-circle animation
+- portfolio-public.ts
 - usePortfolio
 - CategoryWorkPage.tsx
 - Automation Content Update
-- CaseStudyPage.tsx
+- CaseStudyCard.tsx
 - 20260827194842_portfolio_schema.sql
-- Cut-corner overlay cards
+- OverlayCard
 - Multi-Resume via Supabase Storage
 - Performance and public-site motion
 - Viewport visual pass
@@ -77,10 +72,8 @@
 - vite.config.ts
 - Swap theme switch to the new reference
 - Which font?
-- Fixed Cards, Logo Dedupe, Motion
 - github-pages-deploy-cleanup_35327ced.plan.md
-- Portfolio V2 - Engineering Case Study Updates
-- Repo dead-code cleanup
+- getCategoryMeta
 - dedupe-portfolio-media.ts
 - Fix Case Study Card Logos
 - GitHub Profile README Revamp
@@ -92,14 +85,12 @@
 - Featured card layout
 - tsconfig.json
 - AdminInboxPages.tsx
-- Boot on hard refresh or after 30 minutes
 - Chronological experience timeline
 - vite-env.d.ts
 - 20260828200004_resume_files.sql
 - ref_node_module
 - public.case_studies
 - public.site_settings
-- Readable boot pace and skip
 - src_assets_tech_github
 - src_components_layout_navitems_navgroupitem
 - src_components_layout_navitems_navlinkitem
@@ -118,86 +109,86 @@
 1. `cn()` - 106 edges
 2. `react` - 66 edges
 3. `usePortfolio()` - 60 edges
-4. `react-router-dom` - 31 edges
-5. `Button()` - 30 edges
+4. `react-router-dom` - 32 edges
+5. `Button()` - 32 edges
 6. `throwIfError()` - 28 edges
-7. `lucide-react` - 22 edges
+7. `lucide-react` - 23 edges
 8. `OverlayCard()` - 22 edges
 9. `Reveal()` - 21 edges
 10. `publicMediaUrl()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Call-site mapping (same files, small prop adds)` --references--> `OverlayCard()`  [INFERRED]
-  .cursor/plans/cut-corner_overlay_cards_b1e61c53.plan.md → src/components/cards/OverlayCard.tsx
+- `1. `OverlayCard` (new)` --references--> `OverlayCard()`  [INFERRED]
+  .cursor/plans/overlay_card_redesign_11d10c87.plan.md → src/components/cards/OverlayCard.tsx
+- `2. `SurfaceCard` (new)` --references--> `SurfaceCard()`  [INFERRED]
+  .cursor/plans/overlay_card_redesign_11d10c87.plan.md → src/components/cards/SurfaceCard.tsx
 - `Hardening` --references--> `Seo()`  [INFERRED]
   .cursor/plans/phase_1_portfolio_updates_b12c11bb.plan.md → src/components/layout/Seo.tsx
 - `Phase 3 - Brand & SEO CMS` --references--> `Seo()`  [INFERRED]
   .cursor/plans/phased_full_cms_1f848a8e.plan.md → src/components/layout/Seo.tsx
-- `Wire up` --references--> `ThemeProvider()`  [INFERRED]
-  .cursor/plans/theme_toggle_and_optimization_ac122b34.plan.md → src/components/theme/ThemeProvider.tsx
-- `Skip` --references--> `Button()`  [INFERRED]
-  .cursor/plans/boot_pace_and_skip_4661483f.plan.md → src/components/ui/button.tsx
+- `Modals / overlays` --references--> `LogoFrame()`  [INFERRED]
+  .cursor/plans/portfolio_ux_polish_83636f45.plan.md → src/components/media/LogoFrame.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (104 total, 24 thin omitted)
+## Communities (95 total, 25 thin omitted)
 
 ### Community 0 - "technologies.ts"
-Cohesion: 0.06
-Nodes (53): src_assets_logos_brainpulses, src_assets_logos_disha, src_assets_logos_levelup, src_assets_logos_navdrishti, src_assets_logos_ngi_logo, src_assets_logos_personal_portfolio, src_assets_tech_azure, src_assets_tech_docker (+45 more)
+Cohesion: 0.05
+Nodes (54): src_assets_logos_brainpulses, src_assets_logos_disha, src_assets_logos_levelup, src_assets_logos_navdrishti, src_assets_logos_ngi_logo, src_assets_logos_personal_portfolio, src_assets_tech_azure, src_assets_tech_docker (+46 more)
 
 ### Community 1 - "AdminContentPages.tsx"
 Cohesion: 0.07
-Nodes (64): Reusable field kit, 2. In-place control guidance, @tanstack/react-query, AdminCaseStudiesPage, AdminCaseStudyEditPage, AdminCaseStudyRoute(), AdminDashboardPage, AdminLoginPage (+56 more)
+Nodes (62): Reusable field kit, 2. In-place control guidance, Admin, @tanstack/react-query, AdminCaseStudiesPage, AdminCaseStudyEditPage, AdminCaseStudyRoute(), AdminDashboardPage (+54 more)
 
-### Community 2 - "Theme Toggle + Production Optimization Plan"
-Cohesion: 0.12
-Nodes (16): 5a. Vite build splitting - [`vite.config.ts`](vite.config.ts), 5c. Lazy-load non-critical AppShell weight - [`src/app/AppShell.tsx`](src/app/AppShell.tsx), 5d. Font optimization - [`src/index.css`](src/index.css), 5e. Admin page modularity (lower priority, same PR if time permits), 5f. Fix ESM postbuild - [`package.json`](package.json), Current State, Implementation Order, Install `next-themes` (+8 more)
+### Community 2 - "main.tsx"
+Cohesion: 0.06
+Nodes (36): Behavior, Files, Out of scope, Theme change blur-circle animation, Verify, 5a. Vite build splitting - [`vite.config.ts`](vite.config.ts), 5c. Lazy-load non-critical AppShell weight - [`src/app/AppShell.tsx`](src/app/AppShell.tsx), 5d. Font optimization - [`src/index.css`](src/index.css) (+28 more)
 
 ### Community 3 - "portfolio-admin.ts"
-Cohesion: 0.18
-Nodes (22): fileFromDrop(), formatBytes(), ResumeFileRow(), ResumeFilesPanel(), onUpload(), refresh(), run(), resumeFilesQueryKey (+14 more)
+Cohesion: 0.16
+Nodes (24): 4. Admin service functions, fileFromDrop(), formatBytes(), ResumeFileRow(), ResumeFilesPanel(), onUpload(), refresh(), run() (+16 more)
 
 ### Community 4 - "throwIfError"
-Cohesion: 0.18
-Nodes (19): AdminPhilosophyPage(), save(), AdminResumePage(), save(), AdminTerminalPage(), save(), AdminTimelinePage(), save() (+11 more)
+Cohesion: 0.14
+Nodes (23): AdminPhilosophyPage(), save(), AdminResumePage(), save(), AdminTerminalPage(), save(), AdminTimelinePage(), save() (+15 more)
 
-### Community 5 - "PreviewWorkbench.tsx"
-Cohesion: 0.16
-Nodes (12): PreviewRoutes(), DeviceChrome(), PreviewViewport(), PreviewViewportProps, PreviewWorkbench(), PreviewWorkbenchProps, PREVIEW_DEVICES, PreviewDeviceId (+4 more)
+### Community 5 - "react-router-dom"
+Cohesion: 0.06
+Nodes (42): Behavior to keep, Design direction, Out of scope (on purpose), Reusable module, Studio Preview workbench, Verification, What feels unstructured today, react-router-dom (+34 more)
 
 ### Community 6 - "types/portfolio.ts"
 Cohesion: 0.11
-Nodes (24): 5. Admin UI, profileSchema, ArchitectureNode, CaseStudy, CaseStudyChallenge, CaseStudyDecision, CaseStudyLink, CaseStudyStackGroup (+16 more)
+Nodes (23): 5. Admin UI, 6. Remove the local copy, CaseStudy, CaseStudyCategory, CaseStudyChallenge, CaseStudyDecision, CaseStudyLink, CaseStudyStackGroup (+15 more)
 
-### Community 7 - "site-config.ts"
-Cohesion: 0.11
-Nodes (22): defaultNavStructure, isNavGroupActive(), isNavLinkActive(), isRouteActive(), navItems, navStructure, defaultSiteConfig, EngineeringAreaCard (+14 more)
+### Community 7 - "lib/portfolio.ts"
+Cohesion: 0.15
+Nodes (17): Component-specific checks, MediaCarousel(), TechBanner(), TechBannerProps, ArchitectureFlow(), CaseStudyPageProps, TOC, ExperienceTimeline() (+9 more)
 
-### Community 8 - "lib/portfolio.ts"
-Cohesion: 0.09
-Nodes (33): src_assets_fonts_jetbrains_mono_nerd_jetbrainsmononerdfont_medium, src_assets_fonts_jetbrains_mono_nerd_jetbrainsmononerdfont_regular, CommandTerminal(), CommandTerminalProps, lineStyles, buildTerminalWelcome(), commandLookup(), completeTerminalInput() (+25 more)
+### Community 8 - "terminal.ts"
+Cohesion: 0.06
+Nodes (45): CommandTerminal, src_assets_fonts_jetbrains_mono_nerd_jetbrainsmononerdfont_medium, src_assets_fonts_jetbrains_mono_nerd_jetbrainsmononerdfont_regular, defaultNavStructure, navItems, navStructure, CommandTerminal(), CommandTerminalProps (+37 more)
 
 ### Community 9 - "Phased Full CMS + Platform Projects"
 Cohesion: 0.17
 Nodes (11): Architecture decision (all phases), Current baseline, Phase 0 - Platform projects in DB (ship first, independent), Phase 1 - Site Content CMS (chrome without structural change), Phase 2 - Structure CMS (nav + categories + areas CRUD), Phase 3 - Brand & SEO CMS, Phase 4 - Terminal & polish (optional depth), Phased Full CMS + Platform Projects (+3 more)
 
 ### Community 10 - "publicPages.tsx"
-Cohesion: 0.17
-Nodes (18): react-router-dom, AboutPage, AutomationCaseStudyPage(), AutomationPage, ContactPage, ExperiencePage, HomePage, InfrastructureCaseStudyPage() (+10 more)
+Cohesion: 0.22
+Nodes (16): AboutPage, AutomationCaseStudyPage(), AutomationPage, ContactPage, ExperiencePage, HomePage, InfrastructureCaseStudyPage(), InfrastructurePage (+8 more)
 
 ### Community 11 - "cn"
 Cohesion: 0.06
-Nodes (71): Reusable module, New files, class-variance-authority, lucide-react, radix-ui, react, prefetchPublicRoute(), OverlayCardShell() (+63 more)
+Nodes (64): Component migrations, Priority 1 - Case study cards (biggest visual win), Priority 3 - SurfaceCard for content-heavy panels, New files, class-variance-authority, lucide-react, radix-ui, react (+56 more)
 
 ### Community 12 - "Supabase Backend for Portfolio Monorepo"
 Cohesion: 0.09
 Nodes (22): 10. Risks and mitigations, 1. Supabase project scaffolding, 2. Database schema (Postgres), 3. Storage buckets, 4. Seed all current static data, 5. Frontend data layer, 6. Admin panel (obscured CMS), 7. Dev workflow (+14 more)
 
-### Community 13 - "main.tsx"
-Cohesion: 0.19
-Nodes (11): Out of scope, next-themes, react-dom, react-helmet-async, router, ThemeColorMeta(), ThemeProvider(), PreviewRoot() (+3 more)
+### Community 13 - "AdminTechnologiesPage"
+Cohesion: 0.60
+Nodes (5): AdminTechnologiesPage(), save(), uploadLogo(), deleteTechnology(), upsertTechnology()
 
 ### Community 14 - "compilerOptions"
 Cohesion: 0.09
@@ -215,37 +206,21 @@ Nodes (21): name, private, type, version, autoskills, clsx, @fontsource/jetbrain
 Cohesion: 0.15
 Nodes (12): coreCompetencies, keyProjects, professionalExperience, ResumeCertificationGroup, resumeCertifications, resumeEducation, ResumeExperience, ResumeExpertiseGroup (+4 more)
 
-### Community 18 - "Footer.tsx"
-Cohesion: 0.26
-Nodes (9): Footer(), flattenNav(), ALLOWED_TOKEN_KEYS, isSafeCssValue(), SiteBrandApplier(), DevModeContext, DevModeContextValue, useDevMode() (+1 more)
-
 ### Community 19 - "Warning-free GitHub Pages deploy"
 Cohesion: 0.25
 Nodes (8): High - navigation waits instead of overlapping, 1. Node 20 action runtime (1 warning), 2. `react/only-export-components` (10 shown, same file has more), 3. Ubuntu notice (1 notice), Check, Warning-free GitHub Pages deploy, PreviewPublicChrome(), withSuspense()
 
-### Community 20 - "TechBadge.tsx"
-Cohesion: 0.16
-Nodes (12): Component migrations, Files to create / change, Overlay Card System Redesign, Priority 1 - Case study cards (biggest visual win), Priority 2 - Home & category navigation cards, Responsive behavior, Verification, Why the current design feels off (+4 more)
+### Community 20 - "Overlay Card System Redesign"
+Cohesion: 0.22
+Nodes (8): 1. `OverlayCard` (new), 2. `SurfaceCard` (new), Design system: two card primitives, Files to create / change, Overlay Card System Redesign, Responsive behavior, Verification, Why the current design feels off
 
-### Community 21 - "MediaCarousel.tsx"
-Cohesion: 0.08
-Nodes (26): 1. Unified Image / Logo Display, 2. Typography: Nerd Font + Readable Sizes, 3. Command Terminal Banner Fix, 4. Mobile Responsiveness Audit, Add JetBrains Mono Nerd Font, Create shared component, Files Changed (expected), Fixes (+18 more)
+### Community 21 - "Portfolio UX Polish: Images, Typography, Terminal, Mobile"
+Cohesion: 0.11
+Nodes (18): 1. Unified Image / Logo Display, 2. Typography: Nerd Font + Readable Sizes, 3. Command Terminal Banner Fix, 4. Mobile Responsiveness Audit, Add JetBrains Mono Nerd Font, Create shared component, Files Changed (expected), Fixes (+10 more)
 
 ### Community 22 - "dependencies"
 Cohesion: 0.11
 Nodes (19): dependencies, class-variance-authority, clsx, @fontsource/jetbrains-mono, @fontsource-variable/inter, @fontsource-variable/space-grotesk, framer-motion, lucide-react (+11 more)
-
-### Community 23 - "Studio Preview workbench"
-Cohesion: 0.25
-Nodes (7): Behavior to keep, Design direction, Out of scope (on purpose), Studio Preview workbench, Verification, What feels unstructured today, mergePortfolioDraft()
-
-### Community 24 - "ContactPanel.tsx"
-Cohesion: 0.14
-Nodes (17): Locked decisions, Lessons from the theme switch (apply here), 1. `OverlayCard` (new), 2. `SurfaceCard` (new), Design system: two card primitives, Priority 3 - SurfaceCard for content-heavy panels, Medium - continuous work on the main thread, What is wrong (+9 more)
-
-### Community 25 - "BootSequence.tsx"
-Cohesion: 0.27
-Nodes (11): Code, BootSequence, BootSequence(), BootSequenceProps, isBackForward(), isHardReload(), lastLoadAt(), navigationEntry() (+3 more)
 
 ### Community 26 - "V3 implementation plan"
 Cohesion: 0.12
@@ -268,12 +243,12 @@ Cohesion: 0.12
 Nodes (16): devDependencies, autoskills, dotenv, oxlint, prettier, rollup-plugin-visualizer, tailwindcss, @tailwindcss/vite (+8 more)
 
 ### Community 31 - "seed-portfolio.ts"
-Cohesion: 0.16
-Nodes (18): appEnv, isLocalAsset(), main(), maybeCreateAdmin(), mimeFor(), resolveMedia(), seedCaseStudies(), seedResume() (+10 more)
+Cohesion: 0.21
+Nodes (15): appEnv, isLocalAsset(), main(), maybeCreateAdmin(), mimeFor(), resolveMedia(), seedCaseStudies(), seedResume() (+7 more)
 
 ### Community 32 - "Seo.tsx"
-Cohesion: 0.19
-Nodes (8): Seo(), SeoProps, usePreviewMode(), absoluteUrl(), buildTitle(), defaultDescription(), PageMeta, siteOrigin()
+Cohesion: 0.18
+Nodes (7): Seo(), SeoProps, usePreviewMode(), absoluteUrl(), buildTitle(), defaultDescription(), PageMeta
 
 ### Community 33 - "asset-loader.mjs"
 Cohesion: 0.29
@@ -283,73 +258,65 @@ Nodes (4): ref_node_fs, ref_node_path, ref_node_url, resolve()
 Cohesion: 0.13
 Nodes (19): Constraints driving the design, Env, base path, SEO, Removing react-router without touching component internals, Routing map (file-based, 1:1 with today), Tooling, Verification before swap, Vite to Next.js (static export, exact clone), @supabase/supabase-js (+11 more)
 
-### Community 35 - "theme-view-transition.ts"
-Cohesion: 0.48
-Nodes (6): animateThemeTransition(), applyHtmlClass(), canAnimate(), injectBaseStyles(), removeAnimStyle(), ViewTransition
-
 ### Community 36 - "3. Draft public preview (exact look, isolated router)"
 Cohesion: 0.29
 Nodes (4): 3. Draft public preview (exact look, isolated router), Admin media, guidance, preview, and motion, Verification, ContactPanel()
 
-### Community 37 - "ExperienceTimeline"
-Cohesion: 0.25
-Nodes (7): Database, Display, New cards, Newest-first timeline plus LevelUP and DISHA, Component-specific checks, MediaCarousel(), ExperienceTimeline()
+### Community 37 - "Newest-first timeline plus LevelUP and DISHA"
+Cohesion: 0.40
+Nodes (4): Database, Display, New cards, Newest-first timeline plus LevelUP and DISHA
 
 ### Community 38 - "AppShell.tsx"
-Cohesion: 0.15
-Nodes (14): High - first paint is gated, Parity strategy (the important decision), AppShell(), CommandTerminal, CursorGlow, PageRouteSkeleton(), AdminDataLayout(), KONAMI (+6 more)
+Cohesion: 0.06
+Nodes (41): Pace (~2 seconds), Readable boot pace and skip, Skip, Boot on hard refresh or after 30 minutes, Code, Storage, Verify, When to play (+33 more)
 
 ### Community 39 - "Rushak Pachpande Portfolio"
 Cohesion: 0.15
 Nodes (12): Content, Deployment (GitHub Pages), Local development, One-time setup, Routes, Running a deploy, Rushak Pachpande Portfolio, Scripts (+4 more)
 
-### Community 40 - "Reveal.tsx"
-Cohesion: 0.22
-Nodes (10): framer-motion, RevealProps, SectionHeaderProps, HeroSection(), easeOut, fadeIn, fadeUp, pageTransition (+2 more)
+### Community 40 - "HeroSection.tsx"
+Cohesion: 0.13
+Nodes (17): 4. Theme dropdown + CSS-first micro-motion, Medium - continuous work on the main thread, What is actually happening, Why motion “isn’t there”, framer-motion, AnimatedGrid(), GradientBlobs(), PageTransition() (+9 more)
 
 ### Community 41 - "TechLogo.tsx"
-Cohesion: 0.33
-Nodes (5): src_assets_tech_github_dark, src_assets_tech_github_light, LOCAL_THEME_LOGOS, resolveThemedLogoSrc(), TechLogoProps
+Cohesion: 0.22
+Nodes (9): Priority 2 - Home & category navigation cards, src_assets_tech_github_dark, src_assets_tech_github_light, TechBadge(), TechBadgeProps, LOCAL_THEME_LOGOS, resolveThemedLogoSrc(), TechLogo() (+1 more)
 
-### Community 42 - "fetchPublicPortfolio"
-Cohesion: 0.20
-Nodes (12): 5b. Split portfolio service, mergeSiteConfig(), toMediaPath(), AdminTechnologiesPage(), save(), uploadLogo(), caseStudyPayload(), deleteTechnology() (+4 more)
-
-### Community 43 - "Theme change blur-circle animation"
-Cohesion: 0.40
-Nodes (4): Behavior, Files, Theme change blur-circle animation, Verify
+### Community 42 - "portfolio-public.ts"
+Cohesion: 0.36
+Nodes (9): 5b. Split portfolio service, mergeSiteConfig(), publicMediaUrl(), toMediaPath(), fetchPublicPortfolio(), mapResume(), profileSchema, resolveCaseStudy() (+1 more)
 
 ### Community 44 - "usePortfolio"
-Cohesion: 0.16
-Nodes (19): 3. Make route changes overlap, not wait, ScrollFadeIn(), ScrollFadeProps, AnimatedCounter(), AnimatedCounterProps, SectionHeader(), EngineeringAreas(), gradientIcons (+11 more)
+Cohesion: 0.12
+Nodes (29): 3. Make route changes overlap, not wait, What is wrong, OverlayCardProps, OverlayCardShell(), OverlayCardSize, OverlayCardStat, ScrollFadeIn(), ScrollFadeProps (+21 more)
 
 ### Community 45 - "CategoryWorkPage.tsx"
-Cohesion: 0.15
-Nodes (15): Trim dead code inside live files, caseStudyLoader(), routeLoaders, CaseStudyRoutePage, getCategoryByPath(), getCategoryMeta(), AdminCaseStudiesPage(), CaseStudyRoutePage() (+7 more)
+Cohesion: 0.21
+Nodes (8): caseStudyLoader(), routeLoaders, CaseStudyRoutePage, CaseStudyRoutePageProps, AutomationPage(), CategoryWorkPageProps, InfrastructurePage(), PlatformsPage()
 
 ### Community 46 - "Automation Content Update"
 Cohesion: 0.18
 Nodes (10): 1. Replace `sharepoint-automations`, 2. Add IT Support Ticket Automation, 3. Remove `future-workflow-platform`, Automation Content Update, Concrete content draft, Current state → target, Explicit non-goals, Field mapping (prompt → `AutomationItem`) (+2 more)
 
-### Community 47 - "CaseStudyPage.tsx"
-Cohesion: 0.11
-Nodes (24): 4. Theme dropdown + CSS-first micro-motion, What is actually happening, Why motion “isn’t there”, Minimum readable size pass, Implementation order, Shared UI, OverlayCardStat, PageTransition() (+16 more)
+### Community 47 - "CaseStudyCard.tsx"
+Cohesion: 0.10
+Nodes (23): Minimum readable size pass, Homepage ([HomePage.tsx](src/pages/HomePage.tsx)), Implementation order, Information architecture, Out of scope (this V2 pass), Philosophy & Resume, Portfolio V2 - Engineering Case Study Updates, Shared UI (+15 more)
 
 ### Community 48 - "20260827194842_portfolio_schema.sql"
 Cohesion: 0.18
 Nodes (9): public.case_studies, public.contact_submissions, public.philosophy_pillars, public.resume_sections, public.site_profile, public.site_settings, public.technologies, public.terminal_commands (+1 more)
 
-### Community 49 - "Cut-corner overlay cards"
-Cohesion: 0.22
-Nodes (8): Call-site mapping (same files, small prop adds), CSS placement, Cut-corner overlay cards, Out of scope, OverlayCard layout, SurfaceCard (chrome only), Verification (this is how the toggle slipped), What we are borrowing
+### Community 49 - "OverlayCard"
+Cohesion: 0.10
+Nodes (17): 1. OverlayCard redesign (fixed size, no blank-gap feel), 2. Supabase storage dedupe (new migration only), 3. Brand SVGs from svglogos.dev, 4. Animations + parallax, 5. Verification, Fixed Cards, Logo Dedupe, Motion, Locked decisions, Call-site mapping (same files, small prop adds) (+9 more)
 
 ### Community 50 - "Multi-Resume via Supabase Storage"
-Cohesion: 0.18
-Nodes (10): 1. New migration, 2. Public fetch, 3. Empty-state handling, 4. Admin service functions, 6. Remove the local copy, Current state, Data flow after the change, Multi-Resume via Supabase Storage (+2 more)
+Cohesion: 0.22
+Nodes (8): 1. New migration, 2. Public fetch, 3. Empty-state handling, Current state, Data flow after the change, Multi-Resume via Supabase Storage, Note, Verification
 
 ### Community 51 - "Performance and public-site motion"
-Cohesion: 0.18
-Nodes (10): 1. Stop blocking the public shell on the full dataset, 2. Shorten boot so it cannot sit in front of content, 4. Cheap GPU / input wins, Entry and scroll, Files (primary), Part 1 - Make it feel fast, Part 2 - Public motion that you can feel, Performance and public-site motion (+2 more)
+Cohesion: 0.17
+Nodes (11): 1. Stop blocking the public shell on the full dataset, 2. Shorten boot so it cannot sit in front of content, 4. Cheap GPU / input wins, Entry and scroll, Files (primary), Interaction (CSS, existing Tailwind / tw-animate), Part 1 - Make it feel fast, Part 2 - Public motion that you can feel (+3 more)
 
 ### Community 52 - "Viewport visual pass"
 Cohesion: 0.40
@@ -368,8 +335,8 @@ Cohesion: 0.22
 Nodes (8): 1. TrueNAS (`truenas-migration`), 2. Sophos VPN (`sophos-vpn`), Concrete content draft, Explicit non-goals, Field mapping (prompt → schema), Infrastructure & Operations Content Update, Scope, Verification
 
 ### Community 56 - "ResumePreview.tsx"
-Cohesion: 0.18
-Nodes (9): Interaction (CSS, existing Tailwind / tw-animate), Checks, Design, Implementation, Resume page visual revamp, MagneticButton(), MagneticButtonProps, variantHoverClasses (+1 more)
+Cohesion: 0.15
+Nodes (12): Card copy, Check, Layout, Project listing card, Checks, Design, Implementation, Resume page visual revamp (+4 more)
 
 ### Community 57 - "Phase 1 Portfolio Updates"
 Cohesion: 0.22
@@ -387,21 +354,13 @@ Nodes (8): Animations and cost, CSS, Focus ring, Markup rewrite, Reduced motion,
 Cohesion: 0.22
 Nodes (8): Explanation, JetBrains Mono, Ligatures, Nerd Fonts, `Option 1: Download already patched font`, `Option 2: Patch your own font`, TL;DR, Which font?
 
-### Community 62 - "Fixed Cards, Logo Dedupe, Motion"
-Cohesion: 0.29
-Nodes (6): 1. OverlayCard redesign (fixed size, no blank-gap feel), 2. Supabase storage dedupe (new migration only), 3. Brand SVGs from svglogos.dev, 4. Animations + parallax, 5. Verification, Fixed Cards, Logo Dedupe, Motion
-
 ### Community 63 - "github-pages-deploy-cleanup_35327ced.plan.md"
 Cohesion: 0.25
 Nodes (7): 1. `.gitignore` hardening, 2. Deployment workflow polish, 3. Supabase cloud flexibility, 4. History scrubbing (cautious, topology-preserving), 5. Remote setup (last step, only after you confirm verification), Current state (verified), Risks
 
-### Community 64 - "Portfolio V2 - Engineering Case Study Updates"
-Cohesion: 0.25
-Nodes (7): Homepage ([HomePage.tsx](src/pages/HomePage.tsx)), Information architecture, Out of scope (this V2 pass), Philosophy & Resume, Portfolio V2 - Engineering Case Study Updates, Terminal / SEO, Unified content model
-
-### Community 65 - "Repo dead-code cleanup"
-Cohesion: 0.40
-Nodes (4): Check after edits, Delete (no importers), Leave in place, Repo dead-code cleanup
+### Community 65 - "getCategoryMeta"
+Cohesion: 0.19
+Nodes (11): Check after edits, Delete (no importers), Leave in place, Repo dead-code cleanup, Trim dead code inside live files, getCategoryByPath(), getCategoryMeta(), AdminCaseStudiesPage() (+3 more)
 
 ### Community 67 - "dedupe-portfolio-media.ts"
 Cohesion: 0.33
@@ -445,11 +404,7 @@ Nodes (5): compilerOptions, baseUrl, paths, files, references
 
 ### Community 77 - "AdminInboxPages.tsx"
 Cohesion: 0.31
-Nodes (12): 1. Reusable media picker, isImageFileName(), isStorageFolder(), joinMediaPath(), MediaPicker(), onUpload(), publicMediaUrl(), AdminMediaPage() (+4 more)
-
-### Community 78 - "Boot on hard refresh or after 30 minutes"
-Cohesion: 0.40
-Nodes (4): Boot on hard refresh or after 30 minutes, Storage, Verify, When to play
+Nodes (11): 1. Reusable media picker, isImageFileName(), isStorageFolder(), joinMediaPath(), MediaPicker(), onUpload(), AdminMediaPage(), onUpload() (+3 more)
 
 ### Community 79 - "Chronological experience timeline"
 Cohesion: 0.50
@@ -459,29 +414,25 @@ Nodes (3): Changes, Chronological experience timeline, New order (oldest at top)
 Cohesion: 0.50
 Nodes (3): ImportMeta, ImportMetaEnv, *.ttf
 
-### Community 101 - "Readable boot pace and skip"
-Cohesion: 0.50
-Nodes (3): Pace (~2 seconds), Readable boot pace and skip, Skip
-
 ## Knowledge Gaps
-- **475 isolated node(s):** `$schema`, `plugins`, `react/rules-of-hooks`, `react/only-export-components`, `$schema` (+470 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 585 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **477 isolated node(s):** `$schema`, `plugins`, `react/rules-of-hooks`, `react/only-export-components`, `$schema` (+472 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 590 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `cn` to `AdminContentPages.tsx`, `portfolio-admin.ts`, `PreviewWorkbench.tsx`, `lib/portfolio.ts`, `publicPages.tsx`, `main.tsx`, `package.json`, `Footer.tsx`, `MediaCarousel.tsx`, `ContactPanel.tsx`, `BootSequence.tsx`, `getAdminBasePath`, `AppShell.tsx`, `Reveal.tsx`, `TechLogo.tsx`, `usePortfolio`, `CaseStudyPage.tsx`, `ResumePreview.tsx`, `AdminInboxPages.tsx`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
-- **Why does `cn()` connect `cn` to `AdminContentPages.tsx`, `PreviewWorkbench.tsx`, `ExperienceTimeline`, `Reveal.tsx`, `TechLogo.tsx`, `lib/portfolio.ts`, `usePortfolio`, `AdminInboxPages.tsx`, `CaseStudyPage.tsx`, `TechBadge.tsx`, `MediaCarousel.tsx`, `AdminCaseStudyEditPage`, `ContactPanel.tsx`, `ResumePreview.tsx`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **Why does `usePortfolio()` connect `usePortfolio` to `Seo.tsx`, `AdminContentPages.tsx`, `getAdminBasePath`, `3. Draft public preview (exact look, isolated router)`, `PreviewWorkbench.tsx`, `ExperienceTimeline`, `throwIfError`, `lib/portfolio.ts`, `Reveal.tsx`, `fetchPublicPortfolio`, `CategoryWorkPage.tsx`, `CaseStudyPage.tsx`, `Footer.tsx`, `TechBadge.tsx`, `AdminCaseStudyEditPage`, `ContactPanel.tsx`, `ResumePreview.tsx`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `react` connect `cn` to `AdminContentPages.tsx`, `main.tsx`, `getAdminBasePath`, `portfolio-admin.ts`, `react-router-dom`, `AppShell.tsx`, `lib/portfolio.ts`, `HeroSection.tsx`, `TechLogo.tsx`, `publicPages.tsx`, `terminal.ts`, `usePortfolio`, `AdminInboxPages.tsx`, `package.json`, `ResumePreview.tsx`?**
+  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `AdminContentPages.tsx`, `react-router-dom`, `lib/portfolio.ts`, `HeroSection.tsx`, `terminal.ts`, `TechLogo.tsx`, `usePortfolio`, `AdminInboxPages.tsx`, `CaseStudyCard.tsx`, `OverlayCard`, `AdminCaseStudyEditPage`, `ResumePreview.tsx`?**
+  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+- **Why does `usePortfolio()` connect `usePortfolio` to `Seo.tsx`, `AdminContentPages.tsx`, `getCategoryMeta`, `getAdminBasePath`, `3. Draft public preview (exact look, isolated router)`, `react-router-dom`, `AppShell.tsx`, `lib/portfolio.ts`, `terminal.ts`, `HeroSection.tsx`, `throwIfError`, `cn`, `AdminTechnologiesPage`, `CategoryWorkPage.tsx`, `CaseStudyCard.tsx`, `AdminCaseStudyEditPage`, `ResumePreview.tsx`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `usePortfolio()` (e.g. with `3. Draft public preview (exact look, isolated router)` and `What is wrong`) actually correct?**
   _`usePortfolio()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 3 inferred relationships involving `Button()` (e.g. with `Skip` and `Priority 1 - Case study cards (biggest visual win)`) actually correct?**
-  _`Button()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 4 inferred relationships involving `Button()` (e.g. with `Skip` and `Priority 1 - Case study cards (biggest visual win)`) actually correct?**
+  _`Button()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `$schema`, `plugins`, `react/rules-of-hooks` to the rest of the system?**
-  _475 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _477 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `technologies.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.055288461538461536 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05407925407925408 - nodes in this community are weakly interconnected._

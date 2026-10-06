@@ -818,6 +818,10 @@
   grid-template-rows: var(--card-title-h) var(--card-body-h);
 }
 
+.overlay-card--standard.overlay-card--no-stats .overlay-card__bottom {
+  grid-template-rows: var(--card-title-h) calc(var(--card-body-h) + var(--card-stats-h));
+}
+
 .overlay-card__title {
   display: -webkit-box;
   overflow: hidden;

@@ -113,7 +113,14 @@ function CardMark({ src, alt }: { src?: string; alt: string }) {
   return (
     <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 text-primary sm:size-12">
       {src ? (
-        <img src={src} alt={alt} className="size-7 object-contain sm:size-8" />
+        <img
+          src={src}
+          alt={alt}
+          width={32}
+          height={32}
+          loading="lazy"
+          className="size-7 object-contain sm:size-8"
+        />
       ) : (
         <Layers className="size-5" aria-hidden="true" />
       )}
@@ -141,16 +148,17 @@ export function CaseStudyCard({
     );
   const techItems = resolvableTechItems.slice(0, CARD_TECH_LIMIT);
   const overflowCount = resolvableTechItems.length - techItems.length;
+  const titleId = `case-study-card-${study.slug}`;
 
   return (
     <Reveal delay={index * 0.05} className={cn('flex h-full min-w-0 max-w-full', className)}>
-      <article className="relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <article className="relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-none transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-md active:border-primary/60 active:shadow-sm sm:p-6">
         <HexMotif />
         <div className="relative z-10 flex items-start justify-between gap-3">
           <CardMark src={imageSrc} alt={imageAlt} />
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             {github ? (
-              <Button asChild variant="ghost" size="icon">
+              <Button asChild variant="ghost" size="icon" className="size-11">
                 <a
                   href={github.url}
                   target="_blank"
@@ -168,7 +176,7 @@ export function CaseStudyCard({
               </Button>
             ) : null}
             {live ? (
-              <Button asChild variant="ghost" size="icon">
+              <Button asChild variant="ghost" size="icon" className="size-11">
                 <a
                   href={live.url}
                   target="_blank"
@@ -184,34 +192,43 @@ export function CaseStudyCard({
 
         <Link
           to={href}
+          aria-labelledby={titleId}
           className="relative z-10 mt-5 flex min-w-0 flex-1 flex-col gap-4 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <div className="flex flex-col gap-2">
-            <h3 className="font-display text-xl font-semibold tracking-tight text-primary sm:text-2xl">
+            <h3
+              id={titleId}
+              className="font-display text-xl font-semibold tracking-tight text-primary sm:text-2xl"
+            >
               {study.name}
             </h3>
-            <p className="text-sm text-pretty text-muted-foreground">
+            <p className="text-base leading-relaxed text-pretty text-muted-foreground">
               {study.summary}
             </p>
           </div>
 
           {architectureLine ? (
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              <p className="text-xs font-medium text-muted-foreground">
                 Architecture
               </p>
-              <p className="text-sm text-foreground">{architectureLine}</p>
+              <p className="text-base leading-relaxed text-foreground">
+                {architectureLine}
+              </p>
             </div>
           ) : null}
 
           {outcomes.length > 0 ? (
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              <p className="text-xs font-medium text-muted-foreground">
                 Key outcomes
               </p>
               <ul className="flex flex-col gap-1.5">
                 {outcomes.map((outcome) => (
-                  <li key={outcome} className="flex gap-2 text-sm text-foreground">
+                  <li
+                    key={outcome}
+                    className="flex gap-2 text-base leading-relaxed text-foreground"
+                  >
                     <span
                       className="mt-2 size-1.5 shrink-0 rounded-full bg-primary"
                       aria-hidden="true"
