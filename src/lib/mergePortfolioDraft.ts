@@ -1,3 +1,5 @@
+import { publicMediaUrl } from '@/lib/supabase';
+import { resolveCaseStudy } from '@/services/portfolio-public';
 import type {
   CaseStudy,
   PhilosophyPillar,
@@ -17,7 +19,10 @@ export type PortfolioDraft =
   | { kind: 'philosophy'; philosophyPillars: PhilosophyPillar[] }
   | { kind: 'resume'; resume: ResumeData }
   | { kind: 'terminal'; terminalCommands: TerminalCommand[] }
-  | { kind: 'siteConfig'; siteConfig: import('@/types/site-config').SiteConfig };
+  | {
+      kind: 'siteConfig';
+      siteConfig: import('@/types/site-config').SiteConfig;
+    };
 
 export function mergePortfolioDraft(
   base: PortfolioData,
@@ -31,6 +36,11 @@ export function mergePortfolioDraft(
         siteVersion: draft.siteVersion ?? base.siteVersion,
       };
     case 'caseStudy': {
+      const studyDraft = resolveCaseStudy({
+        ...draft.study,
+        featured: !!draft.study.featured,
+        data: draft.study,
+      });
       const exists = base.caseStudies.some(
         (study) => study.slug === draft.study.slug
       );
@@ -38,15 +48,27 @@ export function mergePortfolioDraft(
         ...base,
         caseStudies: exists
           ? base.caseStudies.map((study) =>
-              study.slug === draft.study.slug ? draft.study : study
+              study.slug === draft.study.slug ? studyDraft : study
             )
-          : [...base.caseStudies, draft.study],
+          : [...base.caseStudies, studyDraft],
       };
     }
     case 'technologies':
-      return { ...base, technologies: draft.technologies };
+      return {
+        ...base,
+        technologies: draft.technologies.map((item) => ({
+          ...item,
+          logo: publicMediaUrl(item.logoPath ?? item.logo),
+        })),
+      };
     case 'timeline':
-      return { ...base, timeline: draft.timeline };
+      return {
+        ...base,
+        timeline: draft.timeline.map((item) => ({
+          ...item,
+          logo: publicMediaUrl(item.logoPath ?? item.logo ?? ''),
+        })),
+      };
     case 'philosophy':
       return { ...base, philosophyPillars: draft.philosophyPillars };
     case 'resume':

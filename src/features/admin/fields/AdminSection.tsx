@@ -1,33 +1,53 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
+import { ChevronDown } from 'lucide-react';
 type AdminSectionProps = {
   title: string;
   description?: string;
   className?: string;
+  collapsible?: boolean;
   children: ReactNode;
 };
 
 export function AdminSection({
   title,
   description,
+  collapsible = false,
   className,
   children,
 }: AdminSectionProps) {
+  const [open, setOpen] = useState(!collapsible);
   return (
     <section
       className={cn(
-        'glass flex flex-col gap-5 rounded-2xl p-5 sm:p-6',
+        'glass @container/section flex min-w-0 flex-col gap-4 rounded-2xl p-3.5 @min-[36rem]/editor:p-5',
         className
       )}
     >
       <div>
-        <h2 className="font-display text-xl font-semibold">{title}</h2>
-        {description ? (
+        <h2 className="font-display text-lg font-semibold">
+          {collapsible ? (
+            <button
+              type="button"
+              className="flex min-h-11 w-full items-center justify-between gap-2 text-left"
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
+              {title}
+              <ChevronDown
+                className={cn('size-5 shrink-0', open && 'rotate-180')}
+              />
+            </button>
+          ) : (
+            title
+          )}
+        </h2>
+        {description && open && (
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        ) : null}
+        )}
       </div>
-      {children}
+      {open && children}
     </section>
   );
 }
@@ -40,7 +60,7 @@ type PageHeaderProps = {
 
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 @min-[38rem]/editor:flex-row @min-[38rem]/editor:items-end @min-[38rem]/editor:justify-between">
       <div>
         <p className="font-mono text-xs tracking-[0.2em] text-soft-cyan uppercase">
           Studio

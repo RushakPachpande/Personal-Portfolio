@@ -1,32 +1,38 @@
-import { useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { lazy, Suspense, useState } from 'react';
 import { usePortfolio } from '@/hooks/usePortfolio';
 import { mergePortfolioDraft } from '@/lib/mergePortfolioDraft';
-import { PreviewRoot } from './PreviewRoot';
-import { PreviewWorkbench } from './PreviewWorkbench';
-import type { StudioPreviewProps } from './types';
+import type { StudioPreviewProps, PreviewSession } from './types';
 
-export function StudioPreview({
-  open,
-  onClose,
+const PreviewWorkbench = lazy(() => import('./PreviewWorkbench'));
+
+export function StudioPreview(props: StudioPreviewProps) {
+  return props.open ? <OpenPreview {...props} /> : null;
+}
+
+function OpenPreview({
   draft,
   initialPath,
   extraPaths = [],
   label = 'Public',
+  onClose,
 }: StudioPreviewProps) {
   const live = usePortfolio();
-  const queryClient = useQueryClient();
-  const merged = useMemo(() => mergePortfolioDraft(live, draft), [live, draft]);
-
+  const [path, setPath] = useState(initialPath);
+  const [session] = useState<PreviewSession>(() => ({
+    data: mergePortfolioDraft(live, draft),
+    initialPath,
+    terminal: draft.kind === 'terminal',
+    onPath: setPath,
+  }));
   return (
-    <PreviewRoot open={open} queryClient={queryClient}>
+    <Suspense fallback={<p role="status">Opening preview…</p>}>
       <PreviewWorkbench
-        merged={merged}
-        initialPath={initialPath}
-        extraPaths={extraPaths}
+        session={session}
+        path={path}
         label={label}
+        extraPaths={extraPaths}
         onClose={onClose}
       />
-    </PreviewRoot>
+    </Suspense>
   );
 }

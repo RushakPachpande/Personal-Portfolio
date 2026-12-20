@@ -1,64 +1,94 @@
-import { useEffect, useState } from 'react';
-import { MemoryRouter } from 'react-router-dom';
-import { PortfolioContext } from '@/hooks/usePortfolio';
-import { PreviewModeContext } from '@/hooks/usePreviewMode';
-import type { PortfolioData } from '@/types/portfolio';
-import { PreviewRoutes } from './previewRoutes';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { PreviewToolbar } from './PreviewToolbar';
 import { PreviewViewport } from './PreviewViewport';
-import type { PreviewDeviceId, PreviewPathOption } from './types';
+import {
+  PREVIEW_DEVICES,
+  uniquePreviewPaths,
+  type PreviewDeviceId,
+  type PreviewPathOption,
+  type PreviewSession,
+} from './types';
 
-type PreviewWorkbenchProps = {
-  merged: PortfolioData;
-  initialPath: string;
+type Props = {
+  session: PreviewSession;
+  path: string;
   extraPaths: PreviewPathOption[];
   label: string;
   onClose: () => void;
 };
 
-export function PreviewWorkbench({
-  merged,
-  initialPath,
-  extraPaths,
+export default function PreviewWorkbench({
+  session,
+  path,
   label,
+  extraPaths,
   onClose,
-}: PreviewWorkbenchProps) {
-  const [device, setDevice] = useState<PreviewDeviceId>('desktop');
+}: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [device, setDevice] = useState<PreviewDeviceId>(() =>
+    window.innerWidth < 768
+      ? 'mobile'
+      : window.innerWidth < 1200
+        ? 'tablet'
+        : 'desktop'
+  );
+  const [rotated, setRotated] = useState(false);
+  const [fit, setFit] = useState(true);
+  const preset = PREVIEW_DEVICES.find((item) => item.id === device)!;
+  const width = rotated ? preset.height : preset.width;
+  const height = rotated ? preset.width : preset.height;
+  const pages = uniquePreviewPaths(
+    session.initialPath,
+    extraPaths,
+    session.initialPath === '/' ? 'Home' : label
+  );
+  if (!pages.some((item) => item.path === path))
+    pages.push({ path, label: path });
 
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose();
-    }
-    window.addEventListener('keydown', onKey);
+  useLayoutEffect(() => {
+    const modal = dialog.current!;
+    const previous = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    modal.showModal();
     return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener('keydown', onKey);
+      modal.close();
+      document.documentElement.style.overflow = previous;
     };
-  }, [onClose]);
+  }, []);
 
   return (
-    <div className="fixed inset-0 z-100 flex flex-col bg-background">
-      <PreviewModeContext.Provider value={true}>
-        <PortfolioContext.Provider value={merged}>
-          <MemoryRouter initialEntries={[initialPath]}>
-            <PreviewToolbar
-              label={label}
-              device={device}
-              onDeviceChange={setDevice}
-              initialPath={initialPath}
-              extraPaths={extraPaths}
-              onClose={onClose}
-            />
-            <div className="preview-well min-h-0 flex-1">
-              <PreviewViewport device={device}>
-                <PreviewRoutes />
-              </PreviewViewport>
-            </div>
-          </MemoryRouter>
-        </PortfolioContext.Provider>
-      </PreviewModeContext.Provider>
-    </div>
+    <dialog
+      ref={dialog}
+      aria-label={label + ' preview'}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-background p-0 text-foreground open:flex open:flex-col"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      <PreviewToolbar
+        label={label}
+        pages={pages}
+        path={path}
+        onNavigate={(next) => session.navigate?.(next)}
+        device={device}
+        onDeviceChange={(next) => {
+          setDevice(next);
+          setRotated(false);
+        }}
+        width={width}
+        height={height}
+        onRotate={() => setRotated((value) => !value)}
+        fit={fit}
+        onFit={setFit}
+        onClose={onClose}
+      />
+      <PreviewViewport
+        session={session}
+        width={width}
+        height={height}
+        fit={fit}
+      />
+    </dialog>
   );
 }

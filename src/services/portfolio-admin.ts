@@ -304,11 +304,14 @@ export async function uploadPortfolioFile(
   return publicMediaUrl(path);
 }
 
-export async function listMediaFiles(prefix = '') {
+export const mediaPageSize = 36;
+export async function listMediaFiles(prefix = '', offset = 0, search = '') {
   const { data, error } = await supabase.storage
     .from(MEDIA_BUCKET)
     .list(prefix, {
-      limit: 100,
+      limit: mediaPageSize,
+      offset,
+      search: search || undefined,
       sortBy: { column: 'name', order: 'asc' },
     });
   throwIfError(error);

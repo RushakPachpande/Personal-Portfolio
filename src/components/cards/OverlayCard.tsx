@@ -211,6 +211,7 @@ export function OverlayCard({
   const resolvedSize: OverlayCardSize =
     size ?? (wide ? 'featured' : 'standard');
 
+  const hasStats = Boolean(stats?.length);
   const tiltEnabled = !disableTilt && !reducedMotion && Boolean(href);
 
   function handlePointerMove(event: ReactPointerEvent<HTMLElement>) {
@@ -239,7 +240,11 @@ export function OverlayCard({
       featured={featured}
       wide={wide}
       size={resolvedSize}
-      className={cn(tiltEnabled && 'overlay-card--tilt', className)}
+      className={cn(
+        tiltEnabled && 'overlay-card--tilt',
+        !hasStats && 'overlay-card--no-stats',
+        className
+      )}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
@@ -253,7 +258,9 @@ export function OverlayCard({
       />
       <div className="overlay-card__bottom">
         <h3 className="overlay-card__title">{title}</h3>
-        <OverlayCardStats stats={stats} slots={statSlots} />
+        {hasStats ? (
+          <OverlayCardStats stats={stats} slots={statSlots} />
+        ) : null}
         <div className="overlay-card__body">
           {body}
           {footer}

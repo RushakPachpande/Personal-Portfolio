@@ -95,7 +95,7 @@ export function ResumeFilesPanel() {
         <p className="text-sm text-muted-foreground">
           Drop a PDF here or click to upload
         </p>
-        <Input
+        <input
           type="file"
           accept="application/pdf,.pdf"
           className="sr-only"
@@ -168,7 +168,7 @@ function ResumeFileRow({
           <FileText className="mt-0.5 size-5 shrink-0 text-electric-blue" />
           <div className="min-w-0">
             <p className="font-medium">{file.label}</p>
-            <p className="truncate font-mono text-[11px] text-muted-foreground">
+            <p className="wrap-anywhere font-mono text-[11px] text-muted-foreground">
               {fileName} · {formatBytes(file.sizeBytes)} ·{' '}
               {new Date(file.createdAt).toLocaleDateString()}
             </p>
@@ -224,7 +224,9 @@ function ResumeFileRow({
               ? 'Promote another PDF first, unless this is the last one.'
               : 'Remove this PDF from storage and the list.'
           }
-          onClick={onDelete}
+          onClick={() => {
+            if (window.confirm('Delete this PDF permanently?')) onDelete();
+          }}
         >
           <Trash2 data-icon="inline-start" />
           Delete

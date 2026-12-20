@@ -71,6 +71,7 @@ export default defineConfig(({ mode }) => {
     build: {
       chunkSizeWarningLimit: 600,
       rollupOptions: {
+        input: ['index.html', 'studio-preview.html'],
         output: {
           manualChunks: vendorChunk,
         },

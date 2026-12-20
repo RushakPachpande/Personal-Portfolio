@@ -65,6 +65,10 @@ export type CaseStudy = {
   challenges: CaseStudyChallenge[];
   outcome: string;
   learnings: string[];
+  /** One line on listing cards. Empty falls back to the first architecture sentence. */
+  cardArchitecture?: string;
+  /** Up to three bullets on listing cards. Empty falls back to the first learnings. */
+  keyOutcomes?: string[];
   gallery?: CaseStudyMediaItem[];
   links?: CaseStudyLink[];
   relatedSlugs: string[];

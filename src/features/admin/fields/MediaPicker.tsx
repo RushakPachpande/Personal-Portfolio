@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMediaFolder } from '@/features/admin/fields/useMediaFolder';
+import { MediaPageControls } from '@/features/admin/fields/MediaPageControls';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { FolderOpen, Upload } from 'lucide-react';
-import {
-  listMediaFiles,
-  uploadPortfolioFile,
-} from '@/services/portfolio-admin';
+import { uploadPortfolioFile } from '@/services/portfolio-admin';
 import { MEDIA_BUCKET, publicMediaUrl } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,36 +31,30 @@ export function MediaPicker({
   onSelect,
 }: MediaPickerProps) {
   const queryClient = useQueryClient();
-  const [prefix, setPrefix] = useState('');
+  const { prefix, setPrefix, query, crumbs, items, search, setSearch } =
+    useMediaFolder(open);
+  const [uploadError, setUploadError] = useState('');
+  const [uploading, setUploading] = useState(false);
   const [pastedPath, setPastedPath] = useState('');
-  const query = useQuery({
-    queryKey: ['media', prefix],
-    queryFn: () => listMediaFiles(prefix),
-    enabled: open,
-  });
-
-  const crumbs = useMemo(() => {
-    if (!prefix) return [];
-    const parts = prefix.split('/').filter(Boolean);
-    return parts.map((part, index) => ({
-      label: part,
-      path: parts.slice(0, index + 1).join('/'),
-    }));
-  }, [prefix]);
-
-  const items = (query.data ?? []).filter(
-    (item) => item.name && item.name !== '.emptyFolderPlaceholder'
-  );
-
+  const [choice, setChoice] = useState(selectedPath);
   async function onUpload(file: File) {
-    const dest = joinMediaPath(
-      prefix || 'uploads',
-      `${Date.now()}-${file.name}`
-    );
-    await uploadPortfolioFile(MEDIA_BUCKET, dest, file);
-    await queryClient.invalidateQueries({ queryKey: ['media'] });
-    onSelect(dest);
-    onOpenChange(false);
+    if (uploading) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      const dest = joinMediaPath(
+        prefix || 'uploads',
+        `${Date.now()}-${file.name}`
+      );
+      await uploadPortfolioFile(MEDIA_BUCKET, dest, file);
+      await queryClient.invalidateQueries({ queryKey: ['media'] });
+      onSelect(dest);
+      onOpenChange(false);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Upload failed.');
+    } finally {
+      setUploading(false);
+    }
   }
 
   function applyPath(path: string) {
@@ -75,24 +68,27 @@ export function MediaPicker({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex w-[min(100vw,28rem)] flex-col gap-0 sm:w-[min(100vw,36rem)]"
+        className="studio-ui flex flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:w-[min(100vw,36rem)]"
       >
         <SheetHeader className="shrink-0 border-b border-border/80 pr-12">
-          <SheetTitle>Media library</SheetTitle>
-          <SheetDescription>
+          <SheetTitle>Choose media</SheetTitle>
+          <SheetDescription className="sr-only">
             Reuse a file already in storage, upload into this folder, or paste a
             known storage path. Selecting a file links it - it does not copy a
             new upload.
           </SheetDescription>
         </SheetHeader>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+        <div className="grid min-h-0 flex-1 grid-cols-1 auto-rows-max content-start gap-3 overflow-y-auto overscroll-contain p-4">
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
             <Button
               type="button"
               size="sm"
               variant="outline"
               title="Show the bucket root folder."
-              onClick={() => setPrefix('')}
+              onClick={() => {
+                setPrefix('');
+                setChoice(undefined);
+              }}
             >
               Root
             </Button>
@@ -103,7 +99,10 @@ export function MediaPicker({
                 size="sm"
                 variant="ghost"
                 title={`Open folder ${crumb.path}.`}
-                onClick={() => setPrefix(crumb.path)}
+                onClick={() => {
+                  setPrefix(crumb.path);
+                  setChoice(undefined);
+                }}
               >
                 / {crumb.label}
               </Button>
@@ -114,8 +113,9 @@ export function MediaPicker({
             <p className="text-sm text-muted-foreground">
               Upload a new file into this folder, then attach it
             </p>
-            <Input
+            <input
               type="file"
+              disabled={uploading}
               accept="image/*,.svg"
               className="sr-only"
               onChange={(event) => {
@@ -141,16 +141,25 @@ export function MediaPicker({
               Use path
             </Button>
           </div>
+          {uploading && <p role="status">Uploading…</p>}
+          {uploadError && <p role="alert">{uploadError}</p>}
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search this folder"
+            placeholder="Search this folder"
+          />
           {query.isPending ? (
             <p className="font-mono text-sm text-muted-foreground">
               Loading files…
             </p>
           ) : null}
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7.75rem),1fr))] gap-3">
             {items.map((item) => {
               const folder = isStorageFolder(item);
               const path = joinMediaPath(prefix, item.name);
-              const selected = selectedPath === path;
+              const selected = choice === path;
               return (
                 <li key={path}>
                   {folder ? (
@@ -158,7 +167,10 @@ export function MediaPicker({
                       type="button"
                       className="studio-enter glass w-full rounded-xl p-3 text-left"
                       title={`Open folder ${item.name}.`}
-                      onClick={() => setPrefix(path)}
+                      onClick={() => {
+                        setPrefix(path);
+                        setChoice(undefined);
+                      }}
                     >
                       <FolderOpen className="size-8 text-electric-blue" />
                       <p className="mt-2 truncate font-medium">{item.name}</p>
@@ -175,11 +187,14 @@ export function MediaPicker({
                           'ring-2 ring-electric-blue/70 ring-offset-2 ring-offset-background'
                       )}
                       title={`Use ${path} on this field. The file stays in storage and is reused.`}
-                      onClick={() => applyPath(path)}
+                      aria-pressed={selected}
+                      onClick={() => setChoice(path)}
                     >
-                      <div className="flex h-24 items-center justify-center overflow-hidden rounded-lg bg-card">
+                      <div className="flex h-24 w-full items-center justify-center overflow-hidden rounded-lg bg-card">
                         {isImageFileName(item.name) ? (
                           <img
+                            loading="lazy"
+                            decoding="async"
                             src={publicMediaUrl(path)}
                             alt=""
                             className="max-h-full max-w-full object-contain"
@@ -190,7 +205,7 @@ export function MediaPicker({
                           </span>
                         )}
                       </div>
-                      <p className="truncate font-mono text-[11px]">
+                      <p className="max-w-full truncate font-mono text-[11px]">
                         {item.name}
                       </p>
                     </button>
@@ -199,6 +214,26 @@ export function MediaPicker({
               );
             })}
           </ul>
+          <MediaPageControls query={query} empty={!items.length} />
+        </div>
+        <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t p-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
+          {choice && (
+            <span
+              className="mr-auto max-w-full self-center truncate text-xs"
+              title={choice}
+            >
+              {choice.split('/').pop()}
+            </span>
+          )}
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            disabled={!choice || uploading}
+            onClick={() => choice && applyPath(choice)}
+          >
+            Use image
+          </Button>
         </div>
       </SheetContent>
     </Sheet>

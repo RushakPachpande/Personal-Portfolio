@@ -1,3 +1,5 @@
+import { AdminPreviewOverlay } from '@/features/admin/AdminPreviewOverlay';
+import { buildTitle } from '@/lib/seo';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { portfolioQueryKey, usePortfolio } from '@/hooks/usePortfolio';
@@ -5,7 +7,7 @@ import {
   upsertSiteConfig,
   uploadPortfolioFile,
 } from '@/services/portfolio-admin';
-import { MEDIA_BUCKET } from '@/lib/supabase';
+import { MEDIA_BUCKET, publicMediaUrl } from '@/lib/supabase';
 import { defaultSiteConfig } from '@/content/siteConfig';
 import {
   AdminSection,
@@ -41,13 +43,12 @@ async function uploadBrandFile(folder: string, file: File) {
 }
 
 function useSiteConfigEditor() {
-  const {
-    siteConfig: initial,
-    siteVersion,
-  } = usePortfolio();
+  const { siteConfig: initial, siteVersion } = usePortfolio();
   const queryClient = useQueryClient();
+  const [baseline, setBaseline] = useState(initial);
   const [config, setConfig] = useState<SiteConfig>(initial);
   const [status, setStatus] = useState('');
+  const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -56,6 +57,7 @@ function useSiteConfigEditor() {
     try {
       await upsertSiteConfig(siteVersion, config);
       await queryClient.invalidateQueries({ queryKey: portfolioQueryKey });
+      setBaseline(config);
       setStatus('Saved. Public site will pick this up on refresh.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save failed');
@@ -64,11 +66,45 @@ function useSiteConfigEditor() {
     }
   }
 
-  return { config, setConfig, status, saving, save, siteVersion };
+  function actions(label: string) {
+    const categories = config.categories
+      .filter((c) => c.path?.startsWith('/') && !c.path.startsWith('//'))
+      .map(({ label, path }) => ({ label, path }));
+    const paths = [
+      { label: 'About', path: '/about' },
+      { label: 'Contact', path: '/contact' },
+      ...categories,
+    ];
+    const first = label === 'Categories' ? categories[0] : undefined;
+    return (
+      <>
+        <SaveBar
+          dirty={config !== baseline}
+          onDiscard={() => {
+            setConfig(baseline);
+            setStatus('');
+          }}
+          saving={saving}
+          status={status}
+          onSave={save}
+          onPreview={() => setOpen(true)}
+        />
+        <AdminPreviewOverlay
+          open={open}
+          onClose={() => setOpen(false)}
+          draft={{ kind: 'siteConfig', siteConfig: config }}
+          initialPath={first?.path ?? '/'}
+          extraPaths={[{ path: '/', label: 'Home' }, ...paths]}
+          label={first?.label ?? label}
+        />
+      </>
+    );
+  }
+  return { config, setConfig, actions };
 }
 
 export function AdminSiteContentPage() {
-  const { config, setConfig, status, saving, save } = useSiteConfigEditor();
+  const { config, setConfig, actions } = useSiteConfigEditor();
   const chrome = config.chrome;
 
   function patchChrome<K extends keyof SiteConfig['chrome']>(
@@ -87,14 +123,16 @@ export function AdminSiteContentPage() {
         title="Site content"
         description="Marketing chrome for hero, home sections, about, contact, footer, and boot sequence. Changes publish without a frontend deploy."
       />
-      <SaveBar saving={saving} status={status} onSave={save} />
 
       <AdminSection title="Hero">
         <Field label="Eyebrow" hint="Small line above your name.">
           <Input
             value={chrome.hero.eyebrow}
             onChange={(event) =>
-              patchChrome('hero', { ...chrome.hero, eyebrow: event.target.value })
+              patchChrome('hero', {
+                ...chrome.hero,
+                eyebrow: event.target.value,
+              })
             }
           />
         </Field>
@@ -106,7 +144,7 @@ export function AdminSiteContentPage() {
             Use Studio → Profile → Headline to change the hero headline.
           </p>
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 @min-[34rem]/section:grid-cols-2">
           <Field label="CTA label" hint="Primary hero button text.">
             <Input
               value={chrome.hero.ctaLabel}
@@ -132,7 +170,7 @@ export function AdminSiteContentPage() {
         </div>
       </AdminSection>
 
-      <AdminSection title="Home sections">
+      <AdminSection collapsible title="Home sections">
         {(
           [
             ['homeAbout', 'Home about'],
@@ -148,7 +186,11 @@ export function AdminSiteContentPage() {
               <p className="mb-3 font-medium">{label}</p>
               <div className="grid gap-3">
                 {Object.entries(block).map(([field, value]) => (
-                  <Field key={field} label={field} hint={`chrome.${key}.${field}`}>
+                  <Field
+                    key={field}
+                    label={field}
+                    hint={`chrome.${key}.${field}`}
+                  >
                     <Input
                       value={value}
                       onChange={(event) =>
@@ -166,7 +208,7 @@ export function AdminSiteContentPage() {
         })}
       </AdminSection>
 
-      <AdminSection title="About page chrome">
+      <AdminSection collapsible title="About page chrome">
         <div className="grid gap-3">
           {(['eyebrow', 'title', 'description'] as const).map((field) => (
             <Field key={field} label={field} hint={`about.${field}`}>
@@ -181,37 +223,32 @@ export function AdminSiteContentPage() {
               />
             </Field>
           ))}
-          {(
-            [
-              'whoIAm',
-              'howIThink',
-              'whatIEnjoy',
-              'approach',
-            ] as const
-          ).map((field) => (
-            <Field
-              key={field}
-              label={`Section title: ${field}`}
-              hint={`about.sectionTitles.${field}`}
-            >
-              <Input
-                value={chrome.about.sectionTitles[field]}
-                onChange={(event) =>
-                  patchChrome('about', {
-                    ...chrome.about,
-                    sectionTitles: {
-                      ...chrome.about.sectionTitles,
-                      [field]: event.target.value,
-                    },
-                  })
-                }
-              />
-            </Field>
-          ))}
+          {(['whoIAm', 'howIThink', 'whatIEnjoy', 'approach'] as const).map(
+            (field) => (
+              <Field
+                key={field}
+                label={`Section title: ${field}`}
+                hint={`about.sectionTitles.${field}`}
+              >
+                <Input
+                  value={chrome.about.sectionTitles[field]}
+                  onChange={(event) =>
+                    patchChrome('about', {
+                      ...chrome.about,
+                      sectionTitles: {
+                        ...chrome.about.sectionTitles,
+                        [field]: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </Field>
+            )
+          )}
         </div>
       </AdminSection>
 
-      <AdminSection title="Contact chrome">
+      <AdminSection collapsible title="Contact chrome">
         {(['eyebrow', 'title', 'description'] as const).map((field) => (
           <Field key={field} label={field} hint={`contact.${field}`}>
             <Input
@@ -227,7 +264,7 @@ export function AdminSiteContentPage() {
         ))}
       </AdminSection>
 
-      <AdminSection title="Footer">
+      <AdminSection collapsible title="Footer">
         <Field label="Tagline" hint="Footer intro under your name.">
           <Textarea
             rows={2}
@@ -270,7 +307,7 @@ export function AdminSiteContentPage() {
         />
       </AdminSection>
 
-      <AdminSection title="Boot sequence">
+      <AdminSection collapsible title="Boot sequence">
         <StringListField
           label="Steps"
           hint="Lines shown during the boot animation."
@@ -279,7 +316,7 @@ export function AdminSiteContentPage() {
         />
       </AdminSection>
 
-      <AdminSection title="Engineering area cards">
+      <AdminSection collapsible title="Engineering area cards">
         <PairListField<EngineeringAreaCard>
           label="Areas"
           hint="Home engineering pillars. Gradient must be platform, infrastructure, or automation."
@@ -294,7 +331,11 @@ export function AdminSiteContentPage() {
               hint: 'Card body.',
               multiline: true,
             },
-            { key: 'examples', label: 'Examples', hint: 'Mono line under body.' },
+            {
+              key: 'examples',
+              label: 'Examples',
+              hint: 'Mono line under body.',
+            },
             {
               key: 'gradient',
               label: 'Gradient',
@@ -315,7 +356,7 @@ export function AdminSiteContentPage() {
         />
       </AdminSection>
 
-      <AdminSection title="Stats">
+      <AdminSection collapsible title="Stats">
         <Field label="Baseline year" hint="Used for Years Learning metric.">
           <Input
             type="number"
@@ -373,13 +414,13 @@ export function AdminSiteContentPage() {
         />
       </AdminSection>
 
-      <SaveBar saving={saving} status={status} onSave={save} />
+      {actions('Site content')}
     </div>
   );
 }
 
 export function AdminSiteNavigationPage() {
-  const { config, setConfig, status, saving, save } = useSiteConfigEditor();
+  const { config, setConfig, actions } = useSiteConfigEditor();
 
   function updateNav(nav: NavItem[]) {
     setConfig((current) => ({ ...current, nav }));
@@ -391,7 +432,7 @@ export function AdminSiteNavigationPage() {
         title="Navigation"
         description="Primary nav and footer link list. Use type link for a single item or group for nested Work/Profile menus."
       />
-      <SaveBar saving={saving} status={status} onSave={save} />
+
       <AdminSection title="Nav structure">
         <div className="flex flex-col gap-4">
           {config.nav.map((item, index) => (
@@ -504,13 +545,13 @@ export function AdminSiteNavigationPage() {
           </Button>
         </div>
       </AdminSection>
-      <SaveBar saving={saving} status={status} onSave={save} />
+      {actions('Navigation')}
     </div>
   );
 }
 
 export function AdminSiteCategoriesPage() {
-  const { config, setConfig, status, saving, save } = useSiteConfigEditor();
+  const { config, setConfig, actions } = useSiteConfigEditor();
 
   return (
     <div className="flex flex-col gap-8">
@@ -518,7 +559,7 @@ export function AdminSiteCategoriesPage() {
         title="Categories"
         description="Work categories drive case study URLs, labels, SEO, and grid chrome. Id must match case study category values."
       />
-      <SaveBar saving={saving} status={status} onSave={save} />
+
       <AdminSection title="Categories">
         <PairListField<SiteCategoryConfig>
           label="Categories"
@@ -535,7 +576,11 @@ export function AdminSiteCategoriesPage() {
               hint: 'Meta description.',
               multiline: true,
             },
-            { key: 'gridEyebrow', label: 'Grid eyebrow', hint: 'List eyebrow.' },
+            {
+              key: 'gridEyebrow',
+              label: 'Grid eyebrow',
+              hint: 'List eyebrow.',
+            },
             { key: 'gridTitle', label: 'Grid title', hint: 'List title.' },
             {
               key: 'gridDescription',
@@ -559,13 +604,13 @@ export function AdminSiteCategoriesPage() {
           }
         />
       </AdminSection>
-      <SaveBar saving={saving} status={status} onSave={save} />
+      {actions('Categories')}
     </div>
   );
 }
 
 export function AdminSiteBrandPage() {
-  const { config, setConfig, status, saving, save } = useSiteConfigEditor();
+  const { config, setConfig, actions } = useSiteConfigEditor();
   const tokenEntries = Object.entries(config.brand.tokens);
 
   return (
@@ -574,7 +619,7 @@ export function AdminSiteBrandPage() {
         title="Brand"
         description="Favicon and a safe subset of CSS color tokens. Values apply at runtime on the public site."
       />
-      <SaveBar saving={saving} status={status} onSave={save} />
+
       <AdminSection title="Assets">
         <ImageField
           label="Favicon"
@@ -615,10 +660,11 @@ export function AdminSiteBrandPage() {
           }}
         />
       </AdminSection>
-      <AdminSection title="CSS tokens">
+      <AdminSection collapsible title="CSS tokens">
         <p className="text-sm text-muted-foreground">
-          Allowed keys include --primary, --electric-blue, --soft-cyan, --background,
-          --foreground, and other theme variables. No urls or expressions.
+          Allowed keys include --primary, --electric-blue, --soft-cyan,
+          --background, --foreground, and other theme variables. No urls or
+          expressions.
         </p>
         <PairListField<{ key: string; value: string }>
           label="Tokens"
@@ -644,13 +690,14 @@ export function AdminSiteBrandPage() {
           }
         />
       </AdminSection>
-      <SaveBar saving={saving} status={status} onSave={save} />
+      {actions('Brand')}
     </div>
   );
 }
 
 export function AdminSiteSeoPage() {
-  const { config, setConfig, status, saving, save } = useSiteConfigEditor();
+  const { profile } = usePortfolio();
+  const { config, setConfig, actions } = useSiteConfigEditor();
 
   return (
     <div className="flex flex-col gap-8">
@@ -658,7 +705,7 @@ export function AdminSiteSeoPage() {
         title="SEO"
         description="Site-wide default description and Open Graph image. Page-level Seo components still override title/description where set."
       />
-      <SaveBar saving={saving} status={status} onSave={save} />
+
       <AdminSection title="Defaults">
         <Field
           label="Default description"
@@ -698,13 +745,36 @@ export function AdminSiteSeoPage() {
           }}
         />
       </AdminSection>
-      <SaveBar saving={saving} status={status} onSave={save} />
+      <AdminSection
+        title="Social share preview"
+        description="Default image and description. Individual pages may override these."
+      >
+        <div className="max-w-lg overflow-hidden rounded-xl border bg-card">
+          {config.seo.ogImagePath && (
+            <img
+              loading="lazy"
+              className="aspect-[1.91] w-full object-cover"
+              src={publicMediaUrl(config.seo.ogImagePath)}
+              alt="Social card"
+            />
+          )}
+          <div className="p-3">
+            <h3 className="font-semibold">
+              {buildTitle(profile.name, profile.role)}
+            </h3>
+            <p className="line-clamp-3 text-sm text-muted-foreground">
+              {config.seo.defaultDescription ?? profile.description}
+            </p>
+          </div>
+        </div>
+      </AdminSection>
+      {actions('SEO')}
     </div>
   );
 }
 
 export function AdminSiteFlagsPage() {
-  const { config, setConfig, status, saving, save } = useSiteConfigEditor();
+  const { config, setConfig, actions } = useSiteConfigEditor();
 
   return (
     <div className="flex flex-col gap-8">
@@ -712,7 +782,7 @@ export function AdminSiteFlagsPage() {
         title="Flags & terminal"
         description="Feature flags and terminal welcome copy. Command behavior still lives in code."
       />
-      <SaveBar saving={saving} status={status} onSave={save} />
+
       <AdminSection title="Feature flags">
         <SwitchField
           label="Show boot sequence"
@@ -750,7 +820,7 @@ export function AdminSiteFlagsPage() {
           }
         />
       </AdminSection>
-      <AdminSection title="What needs a deploy?">
+      <AdminSection collapsible title="What needs a deploy?">
         <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
           <li>
             Studio can change logos, case studies, tech icons, profile, chrome,
@@ -772,7 +842,7 @@ export function AdminSiteFlagsPage() {
           </li>
         </ul>
       </AdminSection>
-      <SaveBar saving={saving} status={status} onSave={save} />
+      {actions('Flags')}
     </div>
   );
 }

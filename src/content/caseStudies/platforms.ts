@@ -424,11 +424,11 @@ export const platformCaseStudies: CaseStudy[] = [
     links: [
       {
         label: 'Student portal',
-        url: 'https://pgdminduction.nextgeninnov8.com',
+        url: 'https://disha.nextgeninnov8.com',
       },
       {
         label: 'Admin portal',
-        url: 'https://admin.pgdminduction.nextgeninnov8.com',
+        url: 'https://admin.disha.nextgeninnov8.com',
       },
     ],
     relatedSlugs: [
