@@ -1,10 +1,5 @@
 import { lazy } from 'react';
-import { Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
-import { PageTransition } from '@/components/layout/PageTransition';
-import { DevModeContext } from '@/hooks/useDevMode';
+import { Navigate, useParams } from 'react-router-dom';
 
 export const HomePage = lazy(() =>
   import('@/pages/HomePage').then((module) => ({ default: module.HomePage }))
@@ -53,7 +48,9 @@ export const ExperiencePage = lazy(() =>
   }))
 );
 export const ResumePage = lazy(() =>
-  import('@/pages/ResumePage').then((module) => ({ default: module.ResumePage }))
+  import('@/pages/ResumePage').then((module) => ({
+    default: module.ResumePage,
+  }))
 );
 export const ContactPage = lazy(() =>
   import('@/pages/ContactPage').then((module) => ({
@@ -99,22 +96,4 @@ export function AutomationCaseStudyPage() {
 export function WorkSlugRedirect() {
   const { slug } = useParams();
   return <Navigate to={slug ? `/platforms/${slug}` : '/platforms'} replace />;
-}
-
-export function PreviewPublicChrome() {
-  const location = useLocation();
-
-  return (
-    <DevModeContext.Provider value={{ unlocked: false }}>
-      <Navbar onOpenTerminal={() => undefined} />
-      <main className="grid min-h-[70vh] min-w-0 overflow-x-clip">
-        <AnimatePresence>
-          <PageTransition key={location.pathname}>
-            <Outlet />
-          </PageTransition>
-        </AnimatePresence>
-      </main>
-      <Footer />
-    </DevModeContext.Provider>
-  );
 }

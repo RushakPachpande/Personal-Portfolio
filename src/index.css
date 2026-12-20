@@ -819,7 +819,9 @@
 }
 
 .overlay-card--standard.overlay-card--no-stats .overlay-card__bottom {
-  grid-template-rows: var(--card-title-h) calc(var(--card-body-h) + var(--card-stats-h));
+  grid-template-rows: var(--card-title-h) calc(
+      var(--card-body-h) + var(--card-stats-h)
+    );
 }
 
 .overlay-card__title {
@@ -1291,12 +1293,6 @@
   }
 }
 
-body:has([data-admin-preview-root]) [data-slot='select-content'],
-body:has([data-admin-preview-root]) [data-slot='dropdown-menu-content'],
-body:has([data-admin-preview-root]) [data-slot='popover-content'] {
-  z-index: 110;
-}
-
 @keyframes text-shimmer {
   from {
     background-position: 0% 50%;
@@ -1386,5 +1382,37 @@ body:has([data-admin-preview-root]) [data-slot='popover-content'] {
   .overlay-card__hero img,
   .overlay-card__banner::after {
     transition: none;
+  }
+}
+
+/* Scope editing affordances to Studio, including its portalled sheets. */
+.studio-ui {
+  overflow-wrap: anywhere;
+}
+.studio-ui :is([data-slot='button'], [data-slot='select-trigger']) {
+  max-width: 100%;
+  height: auto;
+  min-height: 2.75rem;
+  white-space: normal;
+}
+.studio-ui [data-slot='button'][data-size^='icon'] {
+  min-width: 2.75rem;
+}
+.studio-ui :is(input:not(.sr-only), textarea, select) {
+  min-height: 2.75rem;
+  scroll-margin-block: 7rem;
+}
+.studio-ui
+  :is(input:not(.sr-only), textarea, select, [data-slot='select-trigger']) {
+  min-width: 0;
+}
+@media (max-width: 48rem), (pointer: coarse) {
+  .studio-ui :is(input:not(.sr-only), textarea, select) {
+    font-size: 1rem;
+  }
+}
+@media (max-height: 30rem) {
+  .studio-ui > header {
+    position: static;
   }
 }

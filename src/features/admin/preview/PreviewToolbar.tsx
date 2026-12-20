@@ -1,144 +1,121 @@
-import { Monitor, Smartphone, Tablet, X } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
+import { Monitor, Smartphone, Tablet, RotateCw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { cn } from '@/lib/utils';
-import {
   PREVIEW_DEVICES,
-  uniquePreviewPaths,
   type PreviewDeviceId,
   type PreviewPathOption,
 } from './types';
 
-const DEVICE_ICONS = {
-  mobile: Smartphone,
-  tablet: Tablet,
-  desktop: Monitor,
-} as const;
-
-type PreviewToolbarProps = {
+const icons = { mobile: Smartphone, tablet: Tablet, desktop: Monitor };
+type Props = {
   label: string;
   device: PreviewDeviceId;
   onDeviceChange: (device: PreviewDeviceId) => void;
-  initialPath: string;
-  extraPaths: PreviewPathOption[];
+  pages: PreviewPathOption[];
+  path: string;
+  onNavigate: (path: string) => void;
   onClose: () => void;
+  onRotate: () => void;
+  fit: boolean;
+  onFit: (fit: boolean) => void;
+  width: number;
+  height: number;
 };
 
 export function PreviewToolbar({
   label,
   device,
   onDeviceChange,
-  initialPath,
-  extraPaths,
+  pages,
+  path,
+  onNavigate,
   onClose,
-}: PreviewToolbarProps) {
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const pages = uniquePreviewPaths(
-    initialPath,
-    extraPaths,
-    initialPath === '/' ? 'Home' : 'This page'
-  );
-  const options = pages.some((page) => page.path === pathname)
-    ? pages
-    : [...pages, { label: pathname, path: pathname }];
-  const showPageSelect = extraPaths.length > 0;
-
+  onRotate,
+  fit,
+  onFit,
+  width,
+  height,
+}: Props) {
   return (
-    <header className="grid shrink-0 grid-cols-1 gap-3 border-b border-border/80 bg-card/80 px-4 py-3 backdrop-blur lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center">
-      <div className="flex min-w-0 flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <Badge variant="secondary">Draft</Badge>
-          <h2 className="truncate font-display text-base font-semibold">
+    <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 border-b bg-card px-2 py-1 sm:px-4 md:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="rounded-md bg-primary/15 px-2 py-1 font-mono text-xs text-electric-blue">
+          Draft
+        </span>
+        {pages.length > 1 ? (
+          <select
+            aria-label="Preview page"
+            className="h-11 min-w-0 max-w-full rounded-lg border bg-background px-2"
+            value={path}
+            onChange={(e) => onNavigate(e.target.value)}
+          >
+            {pages.map((item) => (
+              <option key={item.path} value={item.path}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <h2 className="truncate font-display font-semibold">
             {label} preview
           </h2>
+        )}
+      </div>
+      <div className="col-span-2 row-start-2 flex items-center justify-between gap-1 md:col-span-1 md:col-start-2 md:row-start-1 md:gap-3">
+        <div
+          role="group"
+          aria-label="Device"
+          className="flex rounded-lg border"
+        >
+          {PREVIEW_DEVICES.map((item) => {
+            const Icon = icons[item.id];
+            return (
+              <Button
+                key={item.id}
+                type="button"
+                aria-pressed={item.id === device}
+                aria-label={item.label}
+                title={item.label}
+                variant={item.id === device ? 'default' : 'ghost'}
+                className="h-11 min-w-11 px-2"
+                onClick={() => onDeviceChange(item.id)}
+              >
+                <Icon />
+                <span className="hidden lg:inline">{item.label}</span>
+              </Button>
+            );
+          })}
         </div>
-        <p className="text-xs text-muted-foreground">
-          Not live until you save.
-        </p>
-      </div>
-
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        spacing={0}
-        value={device}
-        onValueChange={(value) => {
-          if (value) onDeviceChange(value as PreviewDeviceId);
-        }}
-        aria-label="Viewport"
-        className="justify-self-center"
-      >
-        {PREVIEW_DEVICES.map((item) => {
-          const Icon = DEVICE_ICONS[item.id];
-          return (
-            <ToggleGroupItem
-              key={item.id}
-              value={item.id}
-              title={`Frame at ${item.width}px (${item.label}).`}
-              aria-label={item.label}
-              className="h-auto min-w-16 flex-col gap-0.5 py-1.5 data-[state=on]:text-electric-blue"
-            >
-              <Icon />
-              <span className="font-mono text-[10px] font-normal text-muted-foreground">
-                {item.width}
-              </span>
-            </ToggleGroupItem>
-          );
-        })}
-      </ToggleGroup>
-
-      <div className="flex min-w-0 items-center justify-end gap-2">
-        {showPageSelect ? (
-          <Select value={pathname} onValueChange={(value) => navigate(value)}>
-            <SelectTrigger
-              size="sm"
-              className="max-w-44"
-              aria-label="Public page"
-              title="Choose which public page to preview with this draft."
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="end">
-              <SelectGroup>
-                {options.map((page) => (
-                  <SelectItem key={page.path} value={page.path}>
-                    {page.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        ) : null}
-        <p
-          className={cn(
-            'max-w-48 truncate font-mono text-[11px] text-muted-foreground',
-            extraPaths.length > 0 && 'hidden xl:block'
-          )}
-        >
-          {pathname}
-        </p>
         <Button
-          type="button"
           variant="ghost"
-          size="icon-sm"
-          title="Close preview and return to the editor. Draft is unchanged."
-          aria-label="Close preview"
-          onClick={onClose}
+          aria-label="Rotate viewport"
+          title="Rotate viewport"
+          className="size-11"
+          onClick={onRotate}
         >
-          <X />
+          <RotateCw />
         </Button>
+        <span className="hidden font-mono text-xs sm:inline">
+          {width} × {height}
+        </span>
+        <select
+          aria-label="Zoom"
+          className="h-11 rounded-lg border bg-background px-2"
+          value={fit ? 'fit' : 'actual'}
+          onChange={(e) => onFit(e.target.value === 'fit')}
+        >
+          <option value="fit">Fit</option>
+          <option value="actual">100%</option>
+        </select>
       </div>
+      <Button
+        aria-label="Close preview"
+        variant="outline"
+        className="size-11"
+        onClick={onClose}
+      >
+        <X />
+      </Button>
     </header>
   );
 }

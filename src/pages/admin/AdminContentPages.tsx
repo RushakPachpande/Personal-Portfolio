@@ -1,3 +1,4 @@
+import { EditorTabs } from '@/features/admin/fields/EditorTabs';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
@@ -51,6 +52,8 @@ export function AdminTechnologiesPage() {
   const { technologies } = usePortfolio();
   const queryClient = useQueryClient();
   const [items, setItems] = useState(technologies);
+  const [filter, setFilter] = useState('');
+  const [baseline, setBaseline] = useState(items);
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -66,6 +69,7 @@ export function AdminTechnologiesPage() {
       );
       await Promise.all(removed.map((tech) => deleteTechnology(tech.id)));
       await queryClient.invalidateQueries({ queryKey: portfolioQueryKey });
+      setBaseline(items);
       setStatus('Saved.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save failed');
@@ -97,7 +101,8 @@ export function AdminTechnologiesPage() {
             type="button"
             variant="outline"
             title="Append a blank technology card. Fill id, name, and logo, then save to publish."
-            onClick={() =>
+            onClick={() => {
+              setFilter('');
               setItems([
                 ...items,
                 {
@@ -109,128 +114,153 @@ export function AdminTechnologiesPage() {
                   description: '',
                   usedInSlugs: [],
                 },
-              ])
-            }
+              ]);
+            }}
           >
             <Plus data-icon="inline-start" />
             Add technology
           </Button>
         }
       />
-      <div className="grid gap-4 lg:grid-cols-2">
-        {items.map((item, index) => (
-          <AdminSection key={item.id + index} title={item.name || 'Untitled'}>
-            <ImageField
-              label="Logo"
-              hint="Mark on the technology library and case study chips. Reuse an existing file when the logo is already in storage."
-              value={item.logoPath || item.logo}
-              accept="image/*,.svg"
-              onPathChange={(path) =>
-                setItems((current) =>
-                  current.map((entry, entryIndex) =>
-                    entryIndex === index
-                      ? { ...entry, logoPath: path, logo: path }
-                      : entry
-                  )
-                )
-              }
-              onFile={(file) => void uploadLogo(item.id, file)}
-            />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field
-                label="Id"
-                hint="Stable key used when case studies reference this technology. Changing it breaks existing links until those studies are re-saved."
-              >
-                <Input
-                  value={item.id}
-                  onChange={(event) =>
-                    setItems((current) =>
-                      current.map((entry, entryIndex) =>
-                        entryIndex === index
-                          ? { ...entry, id: event.target.value }
-                          : entry
-                      )
-                    )
-                  }
-                />
-              </Field>
-              <Field
-                label="Name"
-                hint="Public label next to the logo in the library and on case studies."
-              >
-                <Input
-                  value={item.name}
-                  onChange={(event) =>
-                    setItems((current) =>
-                      current.map((entry, entryIndex) =>
-                        entryIndex === index
-                          ? { ...entry, name: event.target.value }
-                          : entry
-                      )
-                    )
-                  }
-                />
-              </Field>
-            </div>
-            <SelectField
-              label="Category"
-              hint="Groups this card in the technology library filters."
-              value={item.category}
-              options={techCategoryOptions}
-              onChange={(value) =>
-                setItems((current) =>
-                  current.map((entry, entryIndex) =>
-                    entryIndex === index
-                      ? { ...entry, category: value as TechnologyCategory }
-                      : entry
-                  )
-                )
-              }
-            />
-            <Field
-              label="Description"
-              hint="Short blurb on the technology library card."
+      <Input
+        type="search"
+        aria-label="Search technologies"
+        placeholder="Search by name or category"
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      <div className="grid grid-cols-1 items-start gap-4 @min-[47rem]/editor:grid-cols-2">
+        {items.map((item, index) =>
+          ![
+            item.name,
+            item.id,
+            item.category,
+            technologyCategories[item.category],
+          ]
+            .join(' ')
+            .toLowerCase()
+            .includes(filter.trim().toLowerCase()) ? null : (
+            <AdminSection
+              collapsible
+              key={index}
+              title={item.name || 'Untitled'}
             >
-              <Textarea
-                rows={3}
-                value={item.description}
-                onChange={(event) =>
+              <ImageField
+                label="Logo"
+                hint="Mark on the technology library and case study chips. Reuse an existing file when the logo is already in storage."
+                value={item.logoPath || item.logo}
+                accept="image/*,.svg"
+                onPathChange={(path) =>
                   setItems((current) =>
                     current.map((entry, entryIndex) =>
                       entryIndex === index
-                        ? { ...entry, description: event.target.value }
+                        ? { ...entry, logoPath: path, logo: path }
+                        : entry
+                    )
+                  )
+                }
+                onFile={(file) => void uploadLogo(item.id, file)}
+              />
+              <div className="grid grid-cols-1 gap-3 @min-[34rem]/section:grid-cols-2">
+                <Field
+                  label="Id"
+                  hint="Stable key used when case studies reference this technology. Changing it breaks existing links until those studies are re-saved."
+                >
+                  <Input
+                    value={item.id}
+                    onChange={(event) =>
+                      setItems((current) =>
+                        current.map((entry, entryIndex) =>
+                          entryIndex === index
+                            ? { ...entry, id: event.target.value }
+                            : entry
+                        )
+                      )
+                    }
+                  />
+                </Field>
+                <Field
+                  label="Name"
+                  hint="Public label next to the logo in the library and on case studies."
+                >
+                  <Input
+                    value={item.name}
+                    onChange={(event) =>
+                      setItems((current) =>
+                        current.map((entry, entryIndex) =>
+                          entryIndex === index
+                            ? { ...entry, name: event.target.value }
+                            : entry
+                        )
+                      )
+                    }
+                  />
+                </Field>
+              </div>
+              <SelectField
+                label="Category"
+                hint="Groups this card in the technology library filters."
+                value={item.category}
+                options={techCategoryOptions}
+                onChange={(value) =>
+                  setItems((current) =>
+                    current.map((entry, entryIndex) =>
+                      entryIndex === index
+                        ? { ...entry, category: value as TechnologyCategory }
                         : entry
                     )
                   )
                 }
               />
-            </Field>
-            {item.usedInSlugs.length > 0 ? (
-              <p className="font-mono text-xs text-muted-foreground">
-                Used in: {item.usedInSlugs.join(', ')}
-              </p>
-            ) : null}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              title="Remove this technology from the form. Save to delete it from the database. Media files stay in storage."
-              onClick={() =>
-                setItems((current) =>
-                  current.filter((_, entryIndex) => entryIndex !== index)
-                )
-              }
-            >
-              <Trash2 data-icon="inline-start" />
-              Remove
-            </Button>
-          </AdminSection>
-        ))}
+              <Field
+                label="Description"
+                hint="Short blurb on the technology library card."
+              >
+                <Textarea
+                  rows={3}
+                  value={item.description}
+                  onChange={(event) =>
+                    setItems((current) =>
+                      current.map((entry, entryIndex) =>
+                        entryIndex === index
+                          ? { ...entry, description: event.target.value }
+                          : entry
+                      )
+                    )
+                  }
+                />
+              </Field>
+              {item.usedInSlugs.length > 0 ? (
+                <p className="font-mono text-xs text-muted-foreground">
+                  Used in: {item.usedInSlugs.join(', ')}
+                </p>
+              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                title="Remove this technology from the form. Save to delete it from the database. Media files stay in storage."
+                onClick={() =>
+                  setItems((current) =>
+                    current.filter((_, entryIndex) => entryIndex !== index)
+                  )
+                }
+              >
+                <Trash2 data-icon="inline-start" />
+                Remove
+              </Button>
+            </AdminSection>
+          )
+        )}
       </div>
       <SaveBar
+        dirty={items !== baseline}
         onSave={() => void save()}
         onPreview={() => setPreviewOpen(true)}
-        onDiscard={() => setItems(technologies)}
+        onDiscard={() => {
+          setItems(baseline);
+          setStatus('');
+        }}
         status={status}
         saving={saving}
       />
@@ -286,6 +316,7 @@ export function AdminTimelinePage() {
   const { timeline } = usePortfolio();
   const queryClient = useQueryClient();
   const [items, setItems] = useState<TimelineItem[]>(timeline);
+  const [baseline, setBaseline] = useState(items);
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -314,6 +345,7 @@ export function AdminTimelinePage() {
       );
       await Promise.all(removed.map((item) => deleteTimelineItem(item.id)));
       await queryClient.invalidateQueries({ queryKey: portfolioQueryKey });
+      setBaseline(items);
       setStatus('Saved.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save failed');
@@ -355,8 +387,12 @@ export function AdminTimelinePage() {
         }
       />
       {items.map((item, index) => (
-        <AdminSection key={item.id} title={item.title || 'Untitled event'}>
-          <div className="flex justify-between gap-4">
+        <AdminSection
+          collapsible
+          key={index}
+          title={item.title || 'Untitled event'}
+        >
+          <div className="flex flex-wrap justify-between gap-4">
             <SelectField
               label="Type"
               hint="Icon and grouping on the Experience page: career, education, achievement, or deployment."
@@ -415,7 +451,7 @@ export function AdminTimelinePage() {
             }
             onFile={(file) => void uploadTimelineLogo(item.id, index, file)}
           />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 @min-[34rem]/section:grid-cols-2">
             <Field
               label="Home title"
               hint="Optional. Overrides the card title on the home snapshot. Leave blank to use the timeline title."
@@ -451,7 +487,7 @@ export function AdminTimelinePage() {
               />
             </Field>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 @min-[34rem]/section:grid-cols-2">
             <Field
               label="Title"
               hint="Event heading on the public timeline, for example the role or degree."
@@ -567,9 +603,13 @@ export function AdminTimelinePage() {
         </AdminSection>
       ))}
       <SaveBar
+        dirty={items !== baseline}
         onSave={() => void save()}
         onPreview={() => setPreviewOpen(true)}
-        onDiscard={() => setItems(timeline)}
+        onDiscard={() => {
+          setItems(baseline);
+          setStatus('');
+        }}
         status={status}
         saving={saving}
       />
@@ -577,7 +617,8 @@ export function AdminTimelinePage() {
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
         draft={{ kind: 'timeline', timeline: items }}
-        initialPath="/"
+        initialPath="/experience"
+        extraPaths={[{ path: '/', label: 'Home' }]}
         label="Timeline"
       />
     </div>
@@ -588,6 +629,7 @@ export function AdminPhilosophyPage() {
   const { philosophyPillars } = usePortfolio();
   const queryClient = useQueryClient();
   const [items, setItems] = useState<PhilosophyPillar[]>(philosophyPillars);
+  const [baseline, setBaseline] = useState(items);
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -603,6 +645,7 @@ export function AdminPhilosophyPage() {
       );
       await Promise.all(removed.map((item) => deletePhilosophyPillar(item.id)));
       await queryClient.invalidateQueries({ queryKey: portfolioQueryKey });
+      setBaseline(items);
       setStatus('Saved.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save failed');
@@ -638,11 +681,15 @@ export function AdminPhilosophyPage() {
         }
       />
       {items.map((item, index) => (
-        <AdminSection key={item.id} title={item.title || 'Untitled pillar'}>
+        <AdminSection
+          collapsible
+          key={index}
+          title={item.title || 'Untitled pillar'}
+        >
           <div className="flex justify-end">
             <ReorderButtons items={items} index={index} onChange={setItems} />
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 @min-[34rem]/section:grid-cols-2">
             <Field
               label="Id"
               hint="Stable key for this pillar. Keep it unique across the list."
@@ -723,9 +770,13 @@ export function AdminPhilosophyPage() {
         </AdminSection>
       ))}
       <SaveBar
+        dirty={items !== baseline}
         onSave={() => void save()}
         onPreview={() => setPreviewOpen(true)}
-        onDiscard={() => setItems(philosophyPillars)}
+        onDiscard={() => {
+          setItems(baseline);
+          setStatus('');
+        }}
         status={status}
         saving={saving}
       />
@@ -783,16 +834,17 @@ export function AdminResumePage() {
   const [data, setData] = useState<ResumeData>(resume);
   const [tab, setTab] =
     useState<(typeof resumeTabs)[number]['id']>('Highlights');
+  const [baseline, setBaseline] = useState(data);
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const activeTab = resumeTabs.find((item) => item.id === tab);
 
   async function save() {
     setSaving(true);
     try {
       await replaceResumeData(data);
       await queryClient.invalidateQueries({ queryKey: portfolioQueryKey });
+      setBaseline(data);
       setStatus('Saved.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save failed');
@@ -807,28 +859,7 @@ export function AdminResumePage() {
         title="Resume"
         description="Sections that render on the resume preview page."
       />
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-2">
-          {resumeTabs.map((item) => (
-            <Button
-              key={item.id}
-              type="button"
-              size="sm"
-              variant={tab === item.id ? 'default' : 'outline'}
-              title={item.description}
-              onClick={() => setTab(item.id)}
-            >
-              {item.id}
-            </Button>
-          ))}
-        </div>
-        {activeTab ? (
-          <p className="text-sm text-muted-foreground">
-            {activeTab.description}
-          </p>
-        ) : null}
-      </div>
-
+      <EditorTabs items={resumeTabs} value={tab} onChange={setTab} />
       {tab === 'PDFs' ? <ResumeFilesPanel /> : null}
 
       {tab === 'Highlights' ? (
@@ -836,7 +867,7 @@ export function AdminResumePage() {
           {data.highlights.map((item, index) => (
             <div
               key={item.id}
-              className="studio-enter grid gap-3 rounded-xl border border-border/80 p-4 sm:grid-cols-2"
+              className="studio-enter grid grid-cols-1 gap-3 rounded-xl border border-border/80 p-4 @min-[34rem]/section:grid-cols-2"
             >
               <Field
                 label="Label"
@@ -956,11 +987,12 @@ export function AdminResumePage() {
       {tab === 'Experience' ? (
         <AdminSection title="Professional experience">
           {data.professionalExperience.map((entry, index) => (
-            <div
+            <AdminSection
+              collapsible
+              title={entry.organization || 'Untitled'}
               key={entry.id}
-              className="studio-enter flex flex-col gap-3 rounded-xl border border-border/80 p-4"
             >
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 @min-[34rem]/section:grid-cols-2">
                 <Field
                   label="Organization"
                   hint="Employer name on this resume role."
@@ -1033,7 +1065,7 @@ export function AdminResumePage() {
                   })
                 }
               />
-            </div>
+            </AdminSection>
           ))}
         </AdminSection>
       ) : null}
@@ -1041,11 +1073,12 @@ export function AdminResumePage() {
       {tab === 'Projects' ? (
         <AdminSection title="Key projects">
           {data.keyProjects.map((project, index) => (
-            <div
+            <AdminSection
+              collapsible
+              title={project.name || 'Untitled'}
               key={project.id}
-              className="studio-enter flex flex-col gap-3 rounded-xl border border-border/80 p-4"
             >
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 @min-[34rem]/section:grid-cols-2">
                 <Field
                   label="Name"
                   hint="Project title on the resume. If linked, it can route to the case study."
@@ -1140,7 +1173,7 @@ export function AdminResumePage() {
                   });
                 }}
               />
-            </div>
+            </AdminSection>
           ))}
         </AdminSection>
       ) : null}
@@ -1150,7 +1183,7 @@ export function AdminResumePage() {
           {data.education.map((entry, index) => (
             <div
               key={entry.id}
-              className="studio-enter grid gap-3 rounded-xl border border-border/80 p-4 sm:grid-cols-2"
+              className="studio-enter grid grid-cols-1 gap-3 rounded-xl border border-border/80 p-4 @min-[34rem]/section:grid-cols-2"
             >
               <Field
                 label="Degree"
@@ -1229,9 +1262,10 @@ export function AdminResumePage() {
       {tab === 'Certifications' ? (
         <AdminSection title="Certifications">
           {data.certifications.map((group, index) => (
-            <div
+            <AdminSection
+              collapsible
+              title={group.provider || 'Untitled'}
               key={group.id}
-              className="studio-enter flex flex-col gap-3 rounded-xl border border-border/80 p-4"
             >
               <Field
                 label="Provider"
@@ -1266,16 +1300,20 @@ export function AdminResumePage() {
                   })
                 }
               />
-            </div>
+            </AdminSection>
           ))}
         </AdminSection>
       ) : null}
 
       {tab === 'PDFs' ? null : (
         <SaveBar
+          dirty={data !== baseline}
           onSave={() => void save()}
           onPreview={() => setPreviewOpen(true)}
-          onDiscard={() => setData(resume)}
+          onDiscard={() => {
+            setData(baseline);
+            setStatus('');
+          }}
           status={status}
           saving={saving}
         />
@@ -1295,6 +1333,7 @@ export function AdminTerminalPage() {
   const { terminalCommands } = usePortfolio();
   const queryClient = useQueryClient();
   const [commands, setCommands] = useState<TerminalCommand[]>(terminalCommands);
+  const [baseline, setBaseline] = useState(commands);
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -1304,6 +1343,7 @@ export function AdminTerminalPage() {
     try {
       await replaceTerminalCommands(commands);
       await queryClient.invalidateQueries({ queryKey: portfolioQueryKey });
+      setBaseline(commands);
       setStatus('Saved.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save failed');
@@ -1335,11 +1375,12 @@ export function AdminTerminalPage() {
       />
       <div className="flex flex-col gap-3">
         {commands.map((command, index) => (
-          <div
-            key={`${command.name}-${index}`}
-            className="studio-enter glass flex flex-col gap-3 rounded-2xl p-4"
+          <AdminSection
+            collapsible
+            key={index}
+            title={command.name || 'New command'}
           >
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 @min-[34rem]/section:grid-cols-2">
               <Field
                 label="Command"
                 hint="Typed name in the public terminal help, for example about. Must match a coded command to run."
@@ -1400,13 +1441,17 @@ export function AdminTerminalPage() {
             >
               Remove
             </Button>
-          </div>
+          </AdminSection>
         ))}
       </div>
       <SaveBar
+        dirty={commands !== baseline}
         onSave={() => void save()}
         onPreview={() => setPreviewOpen(true)}
-        onDiscard={() => setCommands(terminalCommands)}
+        onDiscard={() => {
+          setCommands(baseline);
+          setStatus('');
+        }}
         status={status}
         saving={saving}
       />

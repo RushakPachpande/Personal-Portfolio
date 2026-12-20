@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { Ellipsis, Eye, Trash2 } from 'lucide-react';
+import { DropdownMenu } from 'radix-ui';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
 type SaveBarProps = {
   onSave: () => void;
@@ -8,20 +8,10 @@ type SaveBarProps = {
   onPreview?: () => void;
   status?: string;
   saving?: boolean;
+  dirty?: boolean;
   destructiveLabel?: string;
   onDestructive?: () => void;
 };
-
-function Action({ hint, children }: { hint: string; children: ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      {children}
-      <p className="hidden text-[11px] text-muted-foreground @min-[48rem]:block">
-        {hint}
-      </p>
-    </div>
-  );
-}
 
 export function SaveBar({
   onSave,
@@ -29,79 +19,117 @@ export function SaveBar({
   onPreview,
   status,
   saving,
-  destructiveLabel,
+  dirty,
+  destructiveLabel = 'Delete',
   onDestructive,
 }: SaveBarProps) {
-  const actionCount =
-    1 + (onPreview ? 1 : 0) + (onDiscard ? 1 : 0) + (onDestructive ? 1 : 0);
-
+  function remove() {
+    if (
+      window.confirm(destructiveLabel + ' permanently? This cannot be undone.')
+    )
+      onDestructive?.();
+  }
+  const message =
+    dirty && (!status || status.startsWith('Saved.'))
+      ? 'Unsaved changes'
+      : status;
   return (
-    <div className="@container sticky bottom-0 z-20 flex flex-col gap-2 rounded-xl border border-border/80 bg-background/90 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur @min-[48rem]:gap-3 @min-[48rem]:px-4 @min-[48rem]:pt-3 @min-[48rem]:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div
-        className={cn(
-          'grid gap-2 @min-[36rem]:flex @min-[36rem]:flex-wrap @min-[36rem]:items-start',
-          actionCount <= 3 ? 'grid-cols-3' : 'grid-cols-2'
-        )}
-      >
-        <Action hint="Writes to the database. The public site shows this after the next data fetch.">
-          <Button
-            type="button"
-            className="w-full @min-[48rem]:w-auto"
-            onClick={onSave}
-            disabled={saving}
-            title="Writes to the database. The public site shows this after the next data fetch."
-          >
-            {saving ? 'Saving…' : 'Save changes'}
-          </Button>
-        </Action>
-        {onPreview ? (
-          <Action hint="Exact public look using the current form, including unsaved edits.">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full @min-[48rem]:w-auto"
-              onClick={onPreview}
-              disabled={saving}
-              title="Open the public layout with your unsaved draft. Nothing is published."
-            >
-              Preview
-            </Button>
-          </Action>
-        ) : null}
-        {onDiscard ? (
-          <Action hint="Restores the last saved values in this form. Does not change the database.">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full @min-[48rem]:w-auto"
-              onClick={onDiscard}
-              disabled={saving}
-              title="Throw away unsaved edits and restore the last loaded values."
-            >
-              Discard
-            </Button>
-          </Action>
-        ) : null}
-        {onDestructive ? (
-          <Action hint="Permanently removes this record. Linked media files are not deleted from storage.">
-            <Button
-              type="button"
-              variant="destructive"
-              className="w-full @min-[48rem]:w-auto"
-              onClick={onDestructive}
-              disabled={saving}
-              title={`${destructiveLabel ?? 'Delete'} permanently after this click.`}
-            >
-              {destructiveLabel ?? 'Delete'}
-            </Button>
-          </Action>
-        ) : null}
-      </div>
-      {status ? (
-        <p className="truncate font-mono text-xs text-muted-foreground">
-          {status}
+    <div className="@container sticky bottom-0 z-20 rounded-xl border bg-background/95 px-2 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur">
+      {message && (
+        <p
+          role="status"
+          className="mb-2 max-h-[20dvh] overflow-auto px-1 text-xs wrap-anywhere text-muted-foreground"
+        >
+          {dirty && (
+            <span
+              aria-hidden="true"
+              className="mr-2 inline-block size-2 rounded-full bg-amber-500"
+            />
+          )}
+          {message}
         </p>
-      ) : null}
+      )}
+      <div className="flex items-center justify-end gap-1.5 @min-[35rem]:gap-3">
+        {(onDiscard || onDestructive) && (
+          <DropdownMenu.Root modal={false}>
+            <DropdownMenu.Trigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="@min-[35rem]:hidden"
+                disabled={saving}
+                aria-label="More actions"
+              >
+                <Ellipsis />
+              </Button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                side="top"
+                align="start"
+                sideOffset={6}
+                className="z-50 min-w-44 rounded-xl border bg-popover p-1 text-sm text-popover-foreground shadow-lg"
+              >
+                {onDiscard && (
+                  <DropdownMenu.Item
+                    className="cursor-pointer rounded-lg p-3 focus:bg-muted"
+                    onSelect={onDiscard}
+                  >
+                    Discard changes
+                  </DropdownMenu.Item>
+                )}
+                {onDestructive && (
+                  <DropdownMenu.Item
+                    className="cursor-pointer rounded-lg p-3 text-destructive focus:bg-muted"
+                    onSelect={remove}
+                  >
+                    {destructiveLabel}
+                  </DropdownMenu.Item>
+                )}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        )}
+        {onDestructive && (
+          <Button
+            className="mr-auto hidden text-destructive @min-[35rem]:inline-flex"
+            disabled={saving}
+            variant="ghost"
+            onClick={remove}
+          >
+            <Trash2 />
+            {destructiveLabel}
+          </Button>
+        )}
+        {onDiscard && (
+          <Button
+            variant="ghost"
+            className="hidden @min-[35rem]:inline-flex"
+            disabled={saving}
+            onClick={onDiscard}
+          >
+            Discard
+          </Button>
+        )}
+        {onPreview && (
+          <Button
+            variant="outline"
+            className="min-w-0 flex-1 px-1 @min-[35rem]:flex-none @min-[35rem]:px-4"
+            onClick={onPreview}
+            disabled={saving}
+          >
+            <Eye className="hidden @min-[19rem]:block" />
+            Preview
+          </Button>
+        )}
+        <Button
+          className="min-w-0 flex-[1.25] px-1 @min-[35rem]:flex-none @min-[35rem]:px-4"
+          disabled={saving}
+          onClick={onSave}
+        >
+          {saving ? 'Saving…' : 'Save changes'}
+        </Button>
+      </div>
     </div>
   );
 }

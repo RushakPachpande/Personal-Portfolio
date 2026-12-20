@@ -43,8 +43,12 @@ export function StringListField({
     <Field label={label} hint={hint}>
       <div className="flex flex-wrap gap-1.5">
         {values.map((value) => (
-          <Badge key={value} variant="secondary" className="gap-1 pr-1">
-            {value}
+          <Badge
+            key={value}
+            variant="secondary"
+            className="h-auto max-w-full gap-1 pr-1 whitespace-normal"
+          >
+            <span className="min-w-0 wrap-anywhere">{value}</span>
             <Button
               type="button"
               variant="ghost"

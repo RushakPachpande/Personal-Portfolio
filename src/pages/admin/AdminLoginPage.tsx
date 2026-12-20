@@ -36,11 +36,11 @@ export function AdminLoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4">
+    <div className="studio-ui relative flex min-h-dvh py-6 items-center justify-center px-4">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,var(--bg-glow-blue),transparent_42%)]" />
       <form
         onSubmit={(event) => void onSubmit(event)}
-        className="glass relative w-full max-w-md rounded-2xl p-8"
+        className="glass relative w-full max-w-md rounded-2xl p-5 sm:p-8"
       >
         <p className="font-mono text-xs tracking-[0.22em] text-soft-cyan uppercase">
           rushak@studio

@@ -66,9 +66,9 @@ export function AdminDashboardPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Dashboard"
-        description="Jump into the content you want to change. Each tile opens a form editor-no JSON."
+        description="Select a section to edit its content."
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 @min-[32rem]/editor:grid-cols-2 @min-[51rem]/editor:grid-cols-3">
         {tiles.map((tile) => (
           <Link
             key={tile.label}
@@ -101,6 +101,7 @@ export function AdminProfilePage() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [siteVersion, setSiteVersion] = useState(initialVersion);
+  const [baseline, setBaseline] = useState({ profile, siteVersion });
 
   function patch<K extends keyof Profile>(key: K, value: Profile[K]) {
     setProfile((current) => ({ ...current, [key]: value }));
@@ -113,6 +114,7 @@ export function AdminProfilePage() {
       await upsertSiteProfile(profile);
       await upsertSiteSettings(siteVersion);
       await queryClient.invalidateQueries({ queryKey: portfolioQueryKey });
+      setBaseline({ profile, siteVersion });
       setStatus('Saved.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save failed');
@@ -131,7 +133,7 @@ export function AdminProfilePage() {
         title="Identity"
         description="How you appear in the navbar, hero, and resume header."
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 @min-[34rem]/section:grid-cols-2">
           <Field
             label="Full name"
             hint="Used in page titles, SEO, footer, and resume header. Changing this updates every public mention of your name after save."
@@ -242,7 +244,7 @@ export function AdminProfilePage() {
         </Field>
       </AdminSection>
       <AdminSection title="Socials">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 @min-[34rem]/section:grid-cols-2">
           <Field
             label="GitHub URL"
             hint="Opens in a new tab from contact and footer. Must be a full https URL."
@@ -353,12 +355,15 @@ export function AdminProfilePage() {
         />
       </AdminSection>
       <SaveBar
+        dirty={
+          profile !== baseline.profile || siteVersion !== baseline.siteVersion
+        }
         onSave={() => void save()}
         onPreview={() => setPreviewOpen(true)}
         onDiscard={() => {
-          setProfile(initialProfile);
-          setSiteVersion(initialVersion);
-          setStatus('Reverted.');
+          setProfile(baseline.profile);
+          setSiteVersion(baseline.siteVersion);
+          setStatus('');
         }}
         status={status}
         saving={saving}

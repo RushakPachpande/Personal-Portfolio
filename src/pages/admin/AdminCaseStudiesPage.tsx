@@ -1,3 +1,4 @@
+import { EditorTabs } from '@/features/admin/fields/EditorTabs';
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -13,6 +14,7 @@ import {
 import { MEDIA_BUCKET, publicMediaUrl } from '@/lib/supabase';
 import {
   AdminSection,
+  moveItem,
   Field,
   ImageField,
   PageHeader,
@@ -128,17 +130,18 @@ export function AdminCaseStudiesPage() {
           </Button>
         }
       />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @min-[41rem]/editor:grid-cols-2">
         {caseStudies.map((study) => (
           <Link
             key={study.slug}
             to={`${base}/case-studies/${study.slug}`}
             title={`Edit ${study.name}. Opens the labeled form for this public page.`}
-            className="studio-enter glass flex gap-4 rounded-2xl p-4 transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
+            className="studio-enter glass flex min-w-0 gap-3 rounded-2xl p-3 sm:gap-4 sm:p-4 transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
           >
-            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card">
+            <div className="flex size-12 sm:size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card">
               {study.logo ? (
                 <img
+                  loading="lazy"
                   src={publicMediaUrl(study.logo)}
                   alt=""
                   className="max-h-12 max-w-12 object-contain"
@@ -147,13 +150,16 @@ export function AdminCaseStudiesPage() {
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap gap-2">
-                <Badge variant="secondary">
+                <Badge
+                  className="h-auto max-w-full whitespace-normal"
+                  variant="secondary"
+                >
                   {getCategoryMeta(siteConfig, study.category)?.label ??
                     study.category}
                 </Badge>
                 {study.featured ? <Badge>Featured</Badge> : null}
               </div>
-              <h2 className="mt-2 truncate font-display text-lg font-semibold">
+              <h2 className="mt-2 wrap-anywhere font-display text-lg font-semibold">
                 {study.name}
               </h2>
               <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
@@ -182,6 +188,7 @@ export function AdminCaseStudyEditPage({ slug }: { slug?: string }) {
   const [study, setStudy] = useState<CaseStudy>(
     existing ?? { ...emptyStudy(), slug: slug ?? '' }
   );
+  const [baseline, setBaseline] = useState(study);
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -213,7 +220,7 @@ export function AdminCaseStudyEditPage({ slug }: { slug?: string }) {
         ? `logos/${slug}${ext}`
         : kind === 'cover'
           ? `covers/${slug}${ext}`
-          : `gallery/${slug}/${galleryIndex ?? 0}${ext}`;
+          : `gallery/${slug}/${crypto.randomUUID()}${ext}`;
 
     await uploadPortfolioFile(MEDIA_BUCKET, dest, file);
     if (kind === 'logo') patch({ logo: dest });
@@ -239,6 +246,7 @@ export function AdminCaseStudyEditPage({ slug }: { slug?: string }) {
       );
       await refreshTechnologyUsage();
       await queryClient.invalidateQueries({ queryKey: portfolioQueryKey });
+      setBaseline(study);
       setStatus('Saved.');
       if (!existing && study.slug)
         navigate(`${base}/case-studies/${study.slug}`);
@@ -250,185 +258,169 @@ export function AdminCaseStudyEditPage({ slug }: { slug?: string }) {
   }
 
   async function remove() {
-    if (!study.slug) return;
-    await deleteCaseStudy(study.slug);
+    if (!existing) return;
+    await deleteCaseStudy(existing.slug);
     await refreshTechnologyUsage();
     await queryClient.invalidateQueries({ queryKey: portfolioQueryKey });
     navigate(`${base}/case-studies`);
   }
 
   const gallery = study.gallery ?? [];
-  const activeTab = tabs.find((item) => item.id === tab);
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title={existing ? study.name || 'Edit case study' : 'New case study'}
-        description="Write the narrative the public site already shows-context, decisions, stack, and media."
+        description="Edit the project details, architecture, decisions and media."
       />
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-2">
-          {tabs.map((item) => (
-            <Button
-              key={item.id}
-              type="button"
-              size="sm"
-              variant={tab === item.id ? 'default' : 'outline'}
-              title={item.description}
-              onClick={() => setTab(item.id)}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </div>
-        {activeTab ? (
-          <p className="text-sm text-muted-foreground">
-            {activeTab.description}
-          </p>
-        ) : null}
-      </div>
-
+      <EditorTabs items={tabs} value={tab} onChange={setTab} />
       {tab === 'basics' ? (
-        <AdminSection title="Basics">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <>
+          <AdminSection title="Basics">
+            <div className="grid grid-cols-1 gap-4 @min-[34rem]/section:grid-cols-2">
+              <Field
+                label="Name"
+                hint="Public title on cards and the case study heading. Changing this does not change the URL unless you also edit the slug."
+              >
+                <Input
+                  value={study.name}
+                  onChange={(event) => patch({ name: event.target.value })}
+                />
+              </Field>
+              <Field
+                label="URL slug"
+                hint="Path segment after the category, e.g. /platforms/this-slug. Changing it breaks old links until you save the new slug."
+              >
+                <Input
+                  value={study.slug}
+                  onChange={(event) => patch({ slug: event.target.value })}
+                />
+              </Field>
+              <SelectField
+                label="Category"
+                hint="Chooses the public section. Options come from Site → Categories."
+                value={study.category}
+                onChange={(value) =>
+                  patch({ category: value as CaseStudyCategory })
+                }
+                options={
+                  categories.length > 0
+                    ? categories.map((category) => ({
+                        value: category.id,
+                        label: category.label,
+                      }))
+                    : [
+                        { value: 'platform', label: 'Platform' },
+                        { value: 'infrastructure', label: 'Infrastructure' },
+                        { value: 'automation', label: 'Automation' },
+                      ]
+                }
+              />
+              <Field
+                label="Status"
+                hint="Badge on the case study, for example Live or Draft. Display only - it does not hide the page."
+              >
+                <Input
+                  value={study.status}
+                  onChange={(event) => patch({ status: event.target.value })}
+                />
+              </Field>
+              <SelectField
+                label="Difficulty"
+                hint="Shown as a difficulty badge on the public case study."
+                value={study.difficulty ?? 'Advanced'}
+                onChange={(value) =>
+                  patch({ difficulty: value as CaseStudy['difficulty'] })
+                }
+                options={[
+                  { value: 'Intermediate', label: 'Intermediate' },
+                  { value: 'Advanced', label: 'Advanced' },
+                  { value: 'Complex', label: 'Complex' },
+                ]}
+              />
+              <Field
+                label="Timeline"
+                hint="Duration label on the case study, for example 8 weeks. Display only."
+              >
+                <Input
+                  value={study.timeline ?? ''}
+                  onChange={(event) => patch({ timeline: event.target.value })}
+                />
+              </Field>
+              <SwitchField
+                label="Featured"
+                hint="On: this study can appear in the home featured grid (up to four). Off: it stays on category lists only."
+                checked={Boolean(study.featured)}
+                onChange={(featured) => patch({ featured })}
+              />
+              <SwitchField
+                label="Incomplete"
+                hint="On: public page shows an incomplete/WIP treatment. Off: the study is presented as complete."
+                checked={Boolean(study.incomplete)}
+                onChange={(incomplete) => patch({ incomplete })}
+              />
+            </div>
             <Field
-              label="Name"
-              hint="Public title on cards and the case study heading. Changing this does not change the URL unless you also edit the slug."
+              label="Summary"
+              hint="Card blurb and intro sentence. Keep it to a few lines; it is truncated on listing cards."
             >
-              <Input
-                value={study.name}
-                onChange={(event) => patch({ name: event.target.value })}
+              <Textarea
+                rows={4}
+                value={study.summary}
+                onChange={(event) => patch({ summary: event.target.value })}
               />
             </Field>
             <Field
-              label="URL slug"
-              hint="Path segment after the category, e.g. /platforms/this-slug. Changing it breaks old links until you save the new slug."
+              label="Card architecture"
+              hint="One line on listing cards. Empty uses the first sentence of Architecture."
             >
               <Input
-                value={study.slug}
-                onChange={(event) => patch({ slug: event.target.value })}
+                value={study.cardArchitecture ?? ''}
+                onChange={(event) =>
+                  patch({ cardArchitecture: event.target.value })
+                }
               />
             </Field>
-            <SelectField
-              label="Category"
-              hint="Chooses the public section. Options come from Site → Categories."
-              value={study.category}
-              onChange={(value) =>
-                patch({ category: value as CaseStudyCategory })
-              }
-              options={
-                categories.length > 0
-                  ? categories.map((category) => ({
-                      value: category.id,
-                      label: category.label,
-                    }))
-                  : [
-                      { value: 'platform', label: 'Platform' },
-                      { value: 'infrastructure', label: 'Infrastructure' },
-                      { value: 'automation', label: 'Automation' },
-                    ]
-              }
+          </AdminSection>
+          <AdminSection collapsible title="Key outcomes">
+            <StringListField
+              label="Card highlights"
+              hint="Up to 3 bullets on listing cards. Empty uses the first 3 learnings."
+              values={study.keyOutcomes ?? []}
+              onChange={(keyOutcomes) => patch({ keyOutcomes })}
             />
             <Field
-              label="Status"
-              hint="Badge on the case study, for example Live or Draft. Display only - it does not hide the page."
+              label="Todo note"
+              hint="Private reminder in Studio only. Not shown on the public site."
             >
               <Input
-                value={study.status}
-                onChange={(event) => patch({ status: event.target.value })}
+                value={study.todoNote ?? ''}
+                onChange={(event) => patch({ todoNote: event.target.value })}
               />
             </Field>
-            <SelectField
-              label="Difficulty"
-              hint="Shown as a difficulty badge on the public case study."
-              value={study.difficulty ?? 'Advanced'}
-              onChange={(value) =>
-                patch({ difficulty: value as CaseStudy['difficulty'] })
-              }
-              options={[
-                { value: 'Intermediate', label: 'Intermediate' },
-                { value: 'Advanced', label: 'Advanced' },
-                { value: 'Complex', label: 'Complex' },
+          </AdminSection>
+          <AdminSection collapsible title="Links">
+            <PairListField<CaseStudyLink>
+              label="Links"
+              hint="Public demo or related URLs shown on the case study page. Leave empty to hide."
+              items={study.links ?? []}
+              fields={[
+                {
+                  key: 'label',
+                  label: 'Label',
+                  hint: 'Button text, for example Student portal.',
+                },
+                {
+                  key: 'url',
+                  label: 'URL',
+                  hint: 'Absolute https URL opened in a new tab.',
+                },
               ]}
+              createItem={() => ({ label: '', url: '' })}
+              onChange={(links) => patch({ links })}
             />
-            <Field
-              label="Timeline"
-              hint="Duration label on the case study, for example 8 weeks. Display only."
-            >
-              <Input
-                value={study.timeline ?? ''}
-                onChange={(event) => patch({ timeline: event.target.value })}
-              />
-            </Field>
-            <SwitchField
-              label="Featured"
-              hint="On: this study can appear in the home featured grid (up to four). Off: it stays on category lists only."
-              checked={Boolean(study.featured)}
-              onChange={(featured) => patch({ featured })}
-            />
-            <SwitchField
-              label="Incomplete"
-              hint="On: public page shows an incomplete/WIP treatment. Off: the study is presented as complete."
-              checked={Boolean(study.incomplete)}
-              onChange={(incomplete) => patch({ incomplete })}
-            />
-          </div>
-          <Field
-            label="Summary"
-            hint="Card blurb and intro sentence. Keep it to a few lines; it is truncated on listing cards."
-          >
-            <Textarea
-              rows={4}
-              value={study.summary}
-              onChange={(event) => patch({ summary: event.target.value })}
-            />
-          </Field>
-          <Field
-            label="Card architecture"
-            hint="One line on listing cards. Empty uses the first sentence of Architecture."
-          >
-            <Input
-              value={study.cardArchitecture ?? ''}
-              onChange={(event) =>
-                patch({ cardArchitecture: event.target.value })
-              }
-            />
-          </Field>
-          <StringListField
-            label="Key outcomes"
-            hint="Up to 3 bullets on listing cards. Empty uses the first 3 learnings."
-            values={study.keyOutcomes ?? []}
-            onChange={(keyOutcomes) => patch({ keyOutcomes })}
-          />
-          <Field
-            label="Todo note"
-            hint="Private reminder in Studio only. Not shown on the public site."
-          >
-            <Input
-              value={study.todoNote ?? ''}
-              onChange={(event) => patch({ todoNote: event.target.value })}
-            />
-          </Field>
-          <PairListField<CaseStudyLink>
-            label="Links"
-            hint="Public demo or related URLs shown on the case study page. Leave empty to hide."
-            items={study.links ?? []}
-            fields={[
-              {
-                key: 'label',
-                label: 'Label',
-                hint: 'Button text, for example Student portal.',
-              },
-              {
-                key: 'url',
-                label: 'URL',
-                hint: 'Absolute https URL opened in a new tab.',
-              },
-            ]}
-            createItem={() => ({ label: '', url: '' })}
-            onChange={(links) => patch({ links })}
-          />
-        </AdminSection>
+          </AdminSection>
+        </>
       ) : null}
 
       {tab === 'story' ? (
@@ -650,7 +642,7 @@ export function AdminCaseStudyEditPage({ slug }: { slug?: string }) {
 
       {tab === 'media' ? (
         <AdminSection title="Media">
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 @min-[44rem]/section:grid-cols-2">
             <ImageField
               label="Logo"
               hint="Mark on listing cards and the case study header. Prefer an existing logos/{slug} file; new uploads overwrite that stable path (no duplicates)."
@@ -691,7 +683,7 @@ export function AdminCaseStudyEditPage({ slug }: { slug?: string }) {
                     }}
                     onFile={(file) => void upload('gallery', file, index)}
                   />
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-3 grid grid-cols-1 gap-3 @min-[34rem]/section:grid-cols-2">
                     <Field
                       label="Caption"
                       hint="Text under this slide on the public gallery."
@@ -730,22 +722,43 @@ export function AdminCaseStudyEditPage({ slug }: { slug?: string }) {
                       ]}
                     />
                   </div>
-                  <Button
-                    className="mt-3"
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    title="Remove this slide from the gallery. The image file is not deleted from storage."
-                    onClick={() =>
-                      patch({
-                        gallery: gallery.filter(
-                          (_, itemIndex) => itemIndex !== index
-                        ),
-                      })
-                    }
-                  >
-                    Remove slide
-                  </Button>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={index === 0}
+                      onClick={() =>
+                        patch({ gallery: moveItem(gallery, index, index - 1) })
+                      }
+                    >
+                      Move up
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={index === gallery.length - 1}
+                      onClick={() =>
+                        patch({ gallery: moveItem(gallery, index, index + 1) })
+                      }
+                    >
+                      Move down
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      title="Remove this slide from the gallery. The image file is not deleted from storage."
+                      onClick={() =>
+                        patch({
+                          gallery: gallery.filter(
+                            (_, itemIndex) => itemIndex !== index
+                          ),
+                        })
+                      }
+                    >
+                      Remove slide
+                    </Button>
+                  </div>
                 </div>
               ))}
               <Button
@@ -820,9 +833,13 @@ export function AdminCaseStudyEditPage({ slug }: { slug?: string }) {
       ) : null}
 
       <SaveBar
+        dirty={study !== baseline}
         onSave={() => void save()}
         onPreview={() => setPreviewOpen(true)}
-        onDiscard={() => setStudy(existing ?? emptyStudy())}
+        onDiscard={() => {
+          setStudy(baseline);
+          setStatus('');
+        }}
         onDestructive={existing ? () => void remove() : undefined}
         destructiveLabel="Delete case study"
         status={status}

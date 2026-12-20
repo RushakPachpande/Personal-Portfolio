@@ -16,7 +16,7 @@ export function SwitchField({
 }: SwitchFieldProps) {
   return (
     <Field label={label} hint={hint}>
-      <div className="flex h-8 items-center">
+      <div className="flex h-11 items-center pl-3 [&_button]:after:-inset-y-3.5">
         <Switch
           checked={checked}
           onCheckedChange={onChange}

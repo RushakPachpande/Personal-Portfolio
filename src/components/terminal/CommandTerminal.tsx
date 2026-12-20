@@ -60,7 +60,10 @@ export function CommandTerminal({ open, onClose }: CommandTerminalProps) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && open) onClose();
+      if (event.key === 'Escape' && open) {
+        event.preventDefault();
+        onClose();
+      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         if (open) onClose();

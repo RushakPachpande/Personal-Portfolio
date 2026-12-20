@@ -1,56 +1,44 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useLayoutEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { PortfolioContext } from '@/hooks/usePortfolio';
+import { PreviewModeContext } from '@/hooks/usePreviewMode';
+import { PreviewRoutes } from './previewRoutes';
+import type { PreviewFrame, PreviewSession } from './types';
+import '@/index.css';
 
-type PreviewRootProps = {
-  open: boolean;
-  queryClient: QueryClient;
-  children: ReactNode;
-};
-
-export function PreviewRoot({ open, queryClient, children }: PreviewRootProps) {
-  const rootRef = useRef<Root | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
+export function FrameRoutes({ session }: { session: PreviewSession }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   useLayoutEffect(() => {
-    if (!open) {
-      rootRef.current?.unmount();
-      rootRef.current = null;
-      containerRef.current?.remove();
-      containerRef.current = null;
-      return;
-    }
-
-    if (!containerRef.current) {
-      const node = document.createElement('div');
-      node.setAttribute('data-admin-preview-root', '');
-      document.body.appendChild(node);
-      containerRef.current = node;
-      rootRef.current = createRoot(node);
-    }
-
-    const root = rootRef.current;
-    if (!root) return;
-
-    root.render(
-      <QueryClientProvider client={queryClient}>
-        <HelmetProvider>
-          <ThemeProvider>{children}</ThemeProvider>
-        </HelmetProvider>
-      </QueryClientProvider>
-    );
-  }, [open, queryClient, children]);
-
-  useEffect(() => {
+    session.navigate = (path) => void navigate(path);
+    session.onPath(pathname);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     return () => {
-      rootRef.current?.unmount();
-      rootRef.current = null;
-      containerRef.current?.remove();
-      containerRef.current = null;
+      delete session.navigate;
     };
-  }, []);
+  }, [session, pathname, navigate]);
+  return <PreviewRoutes terminal={session.terminal} />;
+}
 
-  return null;
+const session = (window.frameElement as PreviewFrame | null)?.studioSession;
+if (session) {
+  createRoot(document.getElementById('root')!).render(
+    <QueryClientProvider client={new QueryClient()}>
+      <HelmetProvider>
+        <ThemeProvider>
+          <PreviewModeContext.Provider value={true}>
+            <PortfolioContext.Provider value={session.data}>
+              <MemoryRouter initialEntries={[session.initialPath]}>
+                <FrameRoutes session={session} />
+              </MemoryRouter>
+            </PortfolioContext.Provider>
+          </PreviewModeContext.Provider>
+        </ThemeProvider>
+      </HelmetProvider>
+    </QueryClientProvider>
+  );
 }
